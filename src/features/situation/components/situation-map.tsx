@@ -1,22 +1,138 @@
+import type {
+  CircleLayerSpecification,
+  ExpressionSpecification,
+  FillLayerSpecification,
+  FilterSpecification,
+  LineLayerSpecification,
+} from 'maplibre-gl'
 import { setWorkerUrl } from 'maplibre-gl'
 import workerUrl from 'maplibre-gl/dist/maplibre-gl-worker.mjs?worker&url'
-import { Map, NavigationControl } from 'react-map-gl/maplibre'
 import 'maplibre-gl/dist/maplibre-gl.css'
+import { useMemo } from 'react'
+import { Layer, Map, NavigationControl, Source } from 'react-map-gl/maplibre'
+import type { SituationFeed } from '../api/situation-feed'
+import { SituationLegend } from './situation-legend'
 import { initialMapView, mapStyleUrl } from '../config/map'
+import { statusColors } from '../config/colors'
+import {
+  toAreaFeatureCollection,
+  toSosRequestFeatureCollection,
+} from '../utils/to-geojson'
 
 // MapLibre 6 needs an explicit worker URL under Vite.
 setWorkerUrl(workerUrl)
 
-export function SituationMap() {
+const severityColor: ExpressionSpecification = [
+  'match',
+  ['get', 'severity'],
+  'critical',
+  statusColors.critical,
+  'high',
+  statusColors.high,
+  'medium',
+  statusColors.medium,
+  'low',
+  statusColors.low,
+  statusColors.unknown,
+]
+
+const areaFillPaint: FillLayerSpecification['paint'] = {
+  'fill-color': severityColor,
+  'fill-opacity': 0.25,
+}
+
+const areaOutlinePaint: LineLayerSpecification['paint'] = {
+  'line-color': severityColor,
+  'line-width': 1.5,
+  'line-opacity': 0.8,
+}
+
+const areaPointPaint: CircleLayerSpecification['paint'] = {
+  'circle-radius': 10,
+  'circle-color': severityColor,
+  'circle-opacity': 0.35,
+  'circle-stroke-color': severityColor,
+  'circle-stroke-width': 1.5,
+  'circle-stroke-opacity': 0.8,
+}
+
+const areaPolygonFilter: FilterSpecification = [
+  '==',
+  ['geometry-type'],
+  'Polygon',
+]
+
+const areaPointFilter: FilterSpecification = [
+  '==',
+  ['geometry-type'],
+  'Point',
+]
+
+const sosRequestCirclePaint: CircleLayerSpecification['paint'] = {
+  'circle-radius': 7,
+  'circle-color': statusColors.sos,
+  'circle-stroke-color': '#ffffff',
+  'circle-stroke-width': 2,
+}
+
+type SituationMapProps = {
+  feed: SituationFeed
+}
+
+export function SituationMap({ feed }: SituationMapProps) {
+  const areaFeatures = useMemo(
+    () => toAreaFeatureCollection(feed.areas),
+    [feed.areas],
+  )
+  const sosRequestFeatures = useMemo(
+    () => toSosRequestFeatureCollection(feed.sosRequests),
+    [feed.sosRequests],
+  )
+
   return (
-    <div className="h-[70svh] min-h-[420px] w-full overflow-hidden rounded-2xl border border-border">
+    <div className="relative h-[70svh] min-h-[420px] w-full overflow-hidden rounded-2xl border border-border">
       <Map
         initialViewState={initialMapView}
         mapStyle={mapStyleUrl}
         style={{ width: '100%', height: '100%' }}
       >
+        <Source id="situation-areas" type="geojson" data={areaFeatures}>
+          <Layer
+            id="situation-areas-fill"
+            type="fill"
+            filter={areaPolygonFilter}
+            paint={areaFillPaint}
+          />
+          <Layer
+            id="situation-areas-outline"
+            type="line"
+            filter={areaPolygonFilter}
+            paint={areaOutlinePaint}
+          />
+          <Layer
+            id="situation-areas-points"
+            type="circle"
+            filter={areaPointFilter}
+            paint={areaPointPaint}
+          />
+        </Source>
+
+        <Source
+          id="situation-sos-requests"
+          type="geojson"
+          data={sosRequestFeatures}
+        >
+          <Layer
+            id="situation-sos-requests-points"
+            type="circle"
+            paint={sosRequestCirclePaint}
+          />
+        </Source>
+
         <NavigationControl position="top-right" />
       </Map>
+
+      <SituationLegend />
     </div>
   )
 }

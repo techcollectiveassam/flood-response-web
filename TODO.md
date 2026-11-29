@@ -1,6 +1,6 @@
 # TODO
 
-Last updated: 2026-11-22
+Last updated: 2026-11-29
 
 ## Navigation follow-up
 
@@ -9,9 +9,18 @@ Last updated: 2026-11-22
 - [ ] Replace remaining placeholder nav/menu/footer destinations (`to: '#'`)
       with real locale-prefixed routes once those pages exist.
 
+## Situation map follow-up
+
+- [ ] Mask precise SOS coordinates in the public feed before launch. The map
+      currently renders exact locations for development.
+- [ ] Confirm the affected-areas list endpoint returns polygon geometry
+      (PostGIS `ST_AsGeoJSON`). Until then the situation map uses fixtures.
+- [ ] Replace the situation feed fixture with MSW handlers and a TanStack Query
+      hook once the `/situation/feed` backend endpoint exists.
+
 ## i18n follow-up
 
-- [ ] Native review of 129 machine-drafted keys: 43 each for `as`, `hi`, `bn`.
+- [ ] Native review of 150 machine-drafted keys: 50 each for `as`, `hi`, `bn`.
       Source: `src/lib/i18n/review-status.json`.
       `npm run check:i18n:release` stays red until this list is empty.
 - [ ] Assamese quality review: use Assamese vocabulary and `ৰ`/`ৱ`; never copy Bengali.
