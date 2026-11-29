@@ -110,6 +110,7 @@
   "situation.legend.unknown": "अज्ञात",
   "situation.legend.affectedArea": "प्रभावित क्षेत्र",
   "situation.legend.sos": "SOS अनुरोध",
+  "situation.layers.title": "परतें",
   "affectedArea.progress.label": "रिपोर्ट प्रगति",
   "affectedArea.progress.step": "चरण {number}",
   "affectedArea.progress.stepOf": "चरण {current} / {total}",

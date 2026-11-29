@@ -258,7 +258,8 @@
     "situation.legend.low",
     "situation.legend.unknown",
     "situation.legend.affectedArea",
-    "situation.legend.sos"
+    "situation.legend.sos",
+    "situation.layers.title"
   ],
   "hi": [
     "desktopHeader.volunteer",
@@ -519,7 +520,8 @@
     "situation.legend.low",
     "situation.legend.unknown",
     "situation.legend.affectedArea",
-    "situation.legend.sos"
+    "situation.legend.sos",
+    "situation.layers.title"
   ],
   "bn": [
     "desktopHeader.volunteer",
@@ -780,6 +782,7 @@
     "situation.legend.low",
     "situation.legend.unknown",
     "situation.legend.affectedArea",
-    "situation.legend.sos"
+    "situation.legend.sos",
+    "situation.layers.title"
   ]
 }

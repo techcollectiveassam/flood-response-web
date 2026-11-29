@@ -110,6 +110,7 @@
   "situation.legend.unknown": "Unknown",
   "situation.legend.affectedArea": "Affected area",
   "situation.legend.sos": "SOS request",
+  "situation.layers.title": "Layers",
   "affectedArea.progress.label": "Report progress",
   "affectedArea.progress.step": "Step {number}",
   "affectedArea.progress.stepOf": "Step {current} of {total}",

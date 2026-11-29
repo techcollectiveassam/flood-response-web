@@ -110,6 +110,7 @@
   "situation.legend.unknown": "অজানা",
   "situation.legend.affectedArea": "প্রভাবিত এলাকা",
   "situation.legend.sos": "SOS অনুরোধ",
+  "situation.layers.title": "স্তর",
   "affectedArea.progress.label": "রিপোর্টের অগ্রগতি",
   "affectedArea.progress.step": "ধাপ {number}",
   "affectedArea.progress.stepOf": "ধাপ {current} / {total}",

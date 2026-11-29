@@ -8,9 +8,10 @@ import type {
 import { setWorkerUrl } from 'maplibre-gl'
 import workerUrl from 'maplibre-gl/dist/maplibre-gl-worker.mjs?worker&url'
 import 'maplibre-gl/dist/maplibre-gl.css'
-import { useMemo } from 'react'
+import { useMemo, useState } from 'react'
 import { Layer, Map, NavigationControl, Source } from 'react-map-gl/maplibre'
 import type { SituationFeed } from '../api/situation-feed'
+import { SituationLayerControl } from './situation-layer-control'
 import { SituationLegend } from './situation-legend'
 import { initialMapView, mapStyleUrl } from '../config/map'
 import { statusColors } from '../config/colors'
@@ -80,6 +81,9 @@ type SituationMapProps = {
 }
 
 export function SituationMap({ feed }: SituationMapProps) {
+  const [showAreas, setShowAreas] = useState(true)
+  const [showSosRequests, setShowSosRequests] = useState(true)
+
   const areaFeatures = useMemo(
     () => toAreaFeatureCollection(feed.areas),
     [feed.areas],
@@ -101,18 +105,21 @@ export function SituationMap({ feed }: SituationMapProps) {
             id="situation-areas-fill"
             type="fill"
             filter={areaPolygonFilter}
+            layout={{ visibility: showAreas ? 'visible' : 'none' }}
             paint={areaFillPaint}
           />
           <Layer
             id="situation-areas-outline"
             type="line"
             filter={areaPolygonFilter}
+            layout={{ visibility: showAreas ? 'visible' : 'none' }}
             paint={areaOutlinePaint}
           />
           <Layer
             id="situation-areas-points"
             type="circle"
             filter={areaPointFilter}
+            layout={{ visibility: showAreas ? 'visible' : 'none' }}
             paint={areaPointPaint}
           />
         </Source>
@@ -125,12 +132,20 @@ export function SituationMap({ feed }: SituationMapProps) {
           <Layer
             id="situation-sos-requests-points"
             type="circle"
+            layout={{ visibility: showSosRequests ? 'visible' : 'none' }}
             paint={sosRequestCirclePaint}
           />
         </Source>
 
         <NavigationControl position="top-right" />
       </Map>
+
+      <SituationLayerControl
+        showAreas={showAreas}
+        showSosRequests={showSosRequests}
+        onAreasChange={setShowAreas}
+        onSosRequestsChange={setShowSosRequests}
+      />
 
       <SituationLegend />
     </div>

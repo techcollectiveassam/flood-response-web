@@ -110,6 +110,7 @@
   "situation.legend.unknown": "অজ্ঞাত",
   "situation.legend.affectedArea": "প্ৰভাৱিত অঞ্চল",
   "situation.legend.sos": "SOS অনুৰোধ",
+  "situation.layers.title": "স্তৰ",
   "affectedArea.progress.label": "ৰিপৰ্টৰ অগ্ৰগতি",
   "affectedArea.progress.step": "পদক্ষেপ {number}",
   "affectedArea.progress.stepOf": "পদক্ষেপ {current} / {total}",
