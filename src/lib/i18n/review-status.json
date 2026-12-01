@@ -251,7 +251,20 @@
     "affectedArea.submitted.statusActionDescription",
     "affectedArea.submitted.done",
     "affectedArea.submitted.reportAnother",
-    "affectedArea.submitted.footer"
+    "affectedArea.submitted.footer",
+    "situation.legend.title",
+    "situation.legend.high",
+    "situation.legend.medium",
+    "situation.legend.low",
+    "situation.legend.unknown",
+    "situation.legend.affectedArea",
+    "situation.legend.sos",
+    "situation.layers.title",
+    "situation.map.zoomIn",
+    "situation.map.zoomOut",
+    "situation.map.resetBearing",
+    "situation.demoNotice.title",
+    "situation.demoNotice.body"
   ],
   "hi": [
     "desktopHeader.volunteer",
@@ -505,7 +518,20 @@
     "affectedArea.submitted.statusActionDescription",
     "affectedArea.submitted.done",
     "affectedArea.submitted.reportAnother",
-    "affectedArea.submitted.footer"
+    "affectedArea.submitted.footer",
+    "situation.legend.title",
+    "situation.legend.high",
+    "situation.legend.medium",
+    "situation.legend.low",
+    "situation.legend.unknown",
+    "situation.legend.affectedArea",
+    "situation.legend.sos",
+    "situation.layers.title",
+    "situation.map.zoomIn",
+    "situation.map.zoomOut",
+    "situation.map.resetBearing",
+    "situation.demoNotice.title",
+    "situation.demoNotice.body"
   ],
   "bn": [
     "desktopHeader.volunteer",
@@ -759,6 +785,19 @@
     "affectedArea.submitted.statusActionDescription",
     "affectedArea.submitted.done",
     "affectedArea.submitted.reportAnother",
-    "affectedArea.submitted.footer"
+    "affectedArea.submitted.footer",
+    "situation.legend.title",
+    "situation.legend.high",
+    "situation.legend.medium",
+    "situation.legend.low",
+    "situation.legend.unknown",
+    "situation.legend.affectedArea",
+    "situation.legend.sos",
+    "situation.layers.title",
+    "situation.map.zoomIn",
+    "situation.map.zoomOut",
+    "situation.map.resetBearing",
+    "situation.demoNotice.title",
+    "situation.demoNotice.body"
   ]
 }

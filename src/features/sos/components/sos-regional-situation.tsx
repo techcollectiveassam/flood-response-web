@@ -1,6 +1,9 @@
 import { useId } from 'react'
 import { ChevronRight, Map } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
+import { Link } from 'react-router'
+import { useLanguage } from '@/hooks/use-language'
+import { buildLocalizedPath } from '@/lib/i18n/locale-segment'
 import type { TranslationKey } from '@/lib/i18n/catalog'
 import { resolveLanguage } from '@/lib/i18n/config'
 import type { LanguageCode } from '@/lib/i18n/config'
@@ -166,6 +169,7 @@ function SosDistrictCard({ district }: { district: DistrictSituation }) {
 
 export function SosRegionalSituation() {
   const { t } = useTranslation()
+  const { language } = useLanguage()
   const titleId = useId()
 
   return (
@@ -194,8 +198,8 @@ export function SosRegionalSituation() {
       </div>
 
       <div className="pt-5">
-        <a
-          href="#"
+        <Link
+          to={buildLocalizedPath(language, '/situation')}
           className="group flex w-full flex-col items-center justify-center gap-4 rounded-2xl border border-primary-hover/50 bg-primary px-6 py-6 text-primary-foreground shadow-sm transition-all hover:bg-primary-hover hover:shadow-md focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-primary/30 md:flex-row"
         >
           <span className="flex size-14 shrink-0 items-center justify-center rounded-2xl bg-primary-foreground/10 transition-transform group-hover:scale-105">
@@ -219,7 +223,7 @@ export function SosRegionalSituation() {
               {t('home.situation.map.subtitle')}
             </span>
           </span>
-        </a>
+        </Link>
       </div>
 
       <ul className="grid grid-cols-4 gap-4 pt-6">
