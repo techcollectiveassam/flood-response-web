@@ -259,7 +259,12 @@
     "situation.legend.unknown",
     "situation.legend.affectedArea",
     "situation.legend.sos",
-    "situation.layers.title"
+    "situation.layers.title",
+    "situation.map.zoomIn",
+    "situation.map.zoomOut",
+    "situation.map.resetBearing",
+    "situation.demoNotice.title",
+    "situation.demoNotice.body"
   ],
   "hi": [
     "desktopHeader.volunteer",
@@ -521,7 +526,12 @@
     "situation.legend.unknown",
     "situation.legend.affectedArea",
     "situation.legend.sos",
-    "situation.layers.title"
+    "situation.layers.title",
+    "situation.map.zoomIn",
+    "situation.map.zoomOut",
+    "situation.map.resetBearing",
+    "situation.demoNotice.title",
+    "situation.demoNotice.body"
   ],
   "bn": [
     "desktopHeader.volunteer",
@@ -783,6 +793,11 @@
     "situation.legend.unknown",
     "situation.legend.affectedArea",
     "situation.legend.sos",
-    "situation.layers.title"
+    "situation.layers.title",
+    "situation.map.zoomIn",
+    "situation.map.zoomOut",
+    "situation.map.resetBearing",
+    "situation.demoNotice.title",
+    "situation.demoNotice.body"
   ]
 }

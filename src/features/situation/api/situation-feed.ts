@@ -1,18 +1,34 @@
 import { z } from 'zod'
 
-const positionSchema = z.tuple([z.number(), z.number()])
+const longitudeSchema = z.number().min(-180).max(180)
+const latitudeSchema = z.number().min(-90).max(90)
+
+const positionSchema = z.tuple([longitudeSchema, latitudeSchema])
+
+type Position = z.infer<typeof positionSchema>
+
+function isClosedRing(ring: Position[]): boolean {
+  const first = ring[0]
+  const last = ring[ring.length - 1]
+
+  return first[0] === last[0] && first[1] === last[1]
+}
+
+const linearRingSchema = z
+  .array(positionSchema)
+  .min(4)
+  .refine(isClosedRing, {
+    message: 'Polygon rings must be closed (first and last positions must match)',
+  })
 
 const pointGeometrySchema = z.object({
   type: z.literal('Point'),
-  coordinates: z.tuple([
-    z.number().min(-180).max(180),
-    z.number().min(-90).max(90),
-  ]),
+  coordinates: positionSchema,
 })
 
 const polygonGeometrySchema = z.object({
   type: z.literal('Polygon'),
-  coordinates: z.array(z.array(positionSchema).min(4)).min(1),
+  coordinates: z.array(linearRingSchema).min(1),
 })
 
 const areaGeometrySchema = z.discriminatedUnion('type', [

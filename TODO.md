@@ -20,7 +20,7 @@ Last updated: 2026-11-29
 
 ## i18n follow-up
 
-- [ ] Native review of 153 machine-drafted keys: 51 each for `as`, `hi`, `bn`.
+- [ ] Native review of 168 machine-drafted keys: 56 each for `as`, `hi`, `bn`.
       Source: `src/lib/i18n/review-status.json`.
       `npm run check:i18n:release` stays red until this list is empty.
 - [ ] Assamese quality review: use Assamese vocabulary and `ৰ`/`ৱ`; never copy Bengali.

@@ -9,6 +9,7 @@ import { setWorkerUrl } from 'maplibre-gl'
 import workerUrl from 'maplibre-gl/dist/maplibre-gl-worker.mjs?worker&url'
 import 'maplibre-gl/dist/maplibre-gl.css'
 import { useMemo, useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import { Layer, Map, NavigationControl, Source } from 'react-map-gl/maplibre'
 import type { SituationFeed } from '../api/situation-feed'
 import { SituationLayerControl } from './situation-layer-control'
@@ -81,8 +82,19 @@ type SituationMapProps = {
 }
 
 export function SituationMap({ feed }: SituationMapProps) {
+  const { t, i18n } = useTranslation()
   const [showAreas, setShowAreas] = useState(true)
   const [showSosRequests, setShowSosRequests] = useState(true)
+
+  // MapLibre reads control labels from its own locale table, not react-i18next.
+  const mapLocale = useMemo(
+    () => ({
+      'NavigationControl.ZoomIn': t('situation.map.zoomIn'),
+      'NavigationControl.ZoomOut': t('situation.map.zoomOut'),
+      'NavigationControl.ResetBearing': t('situation.map.resetBearing'),
+    }),
+    [t],
+  )
 
   const areaFeatures = useMemo(
     () => toAreaFeatureCollection(feed.areas),
@@ -96,6 +108,8 @@ export function SituationMap({ feed }: SituationMapProps) {
   return (
     <div className="relative h-[70svh] min-h-[420px] w-full overflow-hidden rounded-2xl border border-border">
       <Map
+        key={i18n.language}
+        locale={mapLocale}
         initialViewState={initialMapView}
         mapStyle={mapStyleUrl}
         style={{ width: '100%', height: '100%' }}
