@@ -92,6 +92,13 @@ describe('situationFeedSchema', () => {
     expect(result.success).toBe(true)
   })
 
+  it('rejects an empty polygon ring without throwing', () => {
+    const input = feedWithArea(polygonArea([[]]))
+
+    expect(() => situationFeedSchema.safeParse(input)).not.toThrow()
+    expect(situationFeedSchema.safeParse(input).success).toBe(false)
+  })
+
   it('rejects an area with neither geometry nor location', () => {
     const result = situationFeedSchema.safeParse(feedWithArea(baseArea))
 

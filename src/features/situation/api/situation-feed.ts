@@ -8,6 +8,10 @@ const positionSchema = z.tuple([longitudeSchema, latitudeSchema])
 type Position = z.infer<typeof positionSchema>
 
 function isClosedRing(ring: Position[]): boolean {
+  if (ring.length === 0) {
+    return false
+  }
+
   const first = ring[0]
   const last = ring[ring.length - 1]
 

@@ -81,10 +81,23 @@ type SituationMapProps = {
   feed: SituationFeed
 }
 
+type MapCamera = {
+  longitude: number
+  latitude: number
+  zoom: number
+  bearing: number
+  pitch: number
+}
+
 export function SituationMap({ feed }: SituationMapProps) {
   const { t, i18n } = useTranslation()
   const [showAreas, setShowAreas] = useState(true)
   const [showSosRequests, setShowSosRequests] = useState(true)
+  const [initialViewState, setInitialViewState] = useState<MapCamera>({
+    ...initialMapView,
+    bearing: 0,
+    pitch: 0,
+  })
 
   // MapLibre reads control labels from its own locale table, not react-i18next.
   const mapLocale = useMemo(
@@ -110,7 +123,11 @@ export function SituationMap({ feed }: SituationMapProps) {
       <Map
         key={i18n.language}
         locale={mapLocale}
-        initialViewState={initialMapView}
+        initialViewState={initialViewState}
+        onMoveEnd={(event) => {
+          const { longitude, latitude, zoom, bearing, pitch } = event.viewState
+          setInitialViewState({ longitude, latitude, zoom, bearing, pitch })
+        }}
         mapStyle={mapStyleUrl}
         style={{ width: '100%', height: '100%' }}
       >
