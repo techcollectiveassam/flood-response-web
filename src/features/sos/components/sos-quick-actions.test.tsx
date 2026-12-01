@@ -106,7 +106,7 @@ describe('SosQuickActions', () => {
       screen.getByRole('link', {
         name: /Launch Live Interactive Flood Map/i,
       }),
-    ).toHaveAttribute('href', '#')
+    ).toHaveAttribute('href', '/en/situation')
 
     const majuliCard = screen.getByRole('link', { name: /Majuli Island/i })
     expect(within(majuliCard).getByText('Critical Alert')).toBeInTheDocument()
