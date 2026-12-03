@@ -1,3 +1,5 @@
+import { DeliveryPointCard } from '../components/delivery-point-card'
+import { FulfillmentCard } from '../components/fulfillment-card'
 import { NeedCategoryGrid } from '../components/need-category-grid'
 import { NeedDetailsCard } from '../components/need-details-card'
 import { RequestReliefIntro } from '../components/request-relief-intro'
@@ -10,6 +12,8 @@ export function RequestReliefPage() {
         <RequestReliefIntro />
         <NeedCategoryGrid />
         <NeedDetailsCard />
+        <DeliveryPointCard />
+        <FulfillmentCard />
       </div>
     </ReliefRequestDraftProvider>
   )

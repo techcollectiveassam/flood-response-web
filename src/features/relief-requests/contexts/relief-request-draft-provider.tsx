@@ -18,6 +18,8 @@ export function ReliefRequestDraftProvider({
     itemDescription: '',
     beneficiaries: '',
     urgency: null,
+    mobileNumber: '',
+    deliveryPoint: null,
   })
 
   const selectCategory = useCallback((category: ReliefNeedCategory) => {
