@@ -26,7 +26,7 @@ export const desktopFooterLinkGroups: DesktopFooterLinkGroup[] = [
       },
       {
         labelKey: 'footer.link.requestRelief',
-        to: '#',
+        to: '/relief-requests/new',
       },
       {
         labelKey: 'footer.link.emergencySos',

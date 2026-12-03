@@ -306,5 +306,17 @@
   "reliefRequest.category.boat.title": "নাও",
   "reliefRequest.category.boat.description": "ৰবৰ নাও / ৰাফ্ট",
   "reliefRequest.category.other.title": "অন্যান্য",
-  "reliefRequest.category.other.description": "শিশু / পৰিচ্ছন্নতা"
+  "reliefRequest.category.other.description": "শিশু / পৰিচ্ছন্নতা",
+  "reliefRequest.details.heading": "২. প্ৰয়োজনৰ বিৱৰণ",
+  "reliefRequest.details.hint": "প্ৰয়োজনীয় বিৱৰণ",
+  "reliefRequest.details.itemLabel": "নিৰ্দিষ্ট সামগ্ৰী / বিৱৰণ",
+  "reliefRequest.details.itemPlaceholder": "যেনে: চাউল, মাহ, শিশুৰ খাদ্য, ORS পেকেট",
+  "reliefRequest.details.voiceUnavailable": "কণ্ঠ-ইনপুট এতিয়া উপলব্ধ নহয়।",
+  "reliefRequest.details.beneficiariesLabel": "আনুমানিক উপকৃত লোক (জন)",
+  "reliefRequest.details.beneficiariesPlaceholder": "যেনে: ১২০",
+  "reliefRequest.details.urgencyLabel": "জৰুৰীতাৰ স্তৰ",
+  "reliefRequest.details.urgencyPlaceholder": "জৰুৰীতাৰ স্তৰ বাছক",
+  "reliefRequest.details.urgency.critical": "সংকটজনক — প্ৰাণৰ ভাবুকি (১২ ঘণ্টাৰ ভিতৰত)",
+  "reliefRequest.details.urgency.urgent": "জৰুৰী — ২৪ ঘণ্টাৰ ভিতৰত",
+  "reliefRequest.details.urgency.moderate": "মধ্যমীয়া — ২–৩ দিন"
 }

@@ -80,4 +80,69 @@ describe('RequestReliefPage', () => {
     expect(food).toBeChecked()
     expect(water).not.toBeChecked()
   })
+
+  it('renders the required need details without quantity inputs', () => {
+    renderPage()
+
+    expect(
+      screen.getByRole('heading', { level: 2, name: '2. Need details' }),
+    ).toBeInTheDocument()
+    expect(screen.getByText('Required details')).toBeInTheDocument()
+
+    const item = screen.getByRole('textbox', {
+      name: 'Specific item / description',
+    })
+    const beneficiaries = screen.getByRole('textbox', {
+      name: 'Estimated beneficiaries (people)',
+    })
+    const urgency = screen.getByRole('combobox', { name: 'Urgency level' })
+
+    expect(item).toHaveAttribute('aria-required', 'true')
+    expect(beneficiaries).toHaveAttribute('aria-required', 'true')
+    expect(urgency).toHaveAttribute('aria-required', 'true')
+
+    expect(screen.queryByText(/total quantity/i)).not.toBeInTheDocument()
+    expect(screen.queryByText(/^unit$/i)).not.toBeInTheDocument()
+  })
+
+  it('normalizes digits in the item description', async () => {
+    renderPage()
+
+    const item = screen.getByRole('textbox', {
+      name: 'Specific item / description',
+    })
+
+    await userEvent.type(item, 'Rice ৫০ kg')
+
+    expect(item).toHaveValue('Rice 50 kg')
+  })
+
+  it('normalizes Bengali digits in beneficiaries', async () => {
+    renderPage()
+
+    const beneficiaries = screen.getByRole('textbox', {
+      name: 'Estimated beneficiaries (people)',
+    })
+
+    await userEvent.type(beneficiaries, '১২০')
+
+    expect(beneficiaries).toHaveValue('120')
+  })
+
+  it('selects an urgency level', async () => {
+    renderPage()
+
+    const urgency = screen.getByRole('combobox', { name: 'Urgency level' })
+
+    expect(urgency).toHaveValue('')
+
+    await userEvent.selectOptions(urgency, 'critical')
+
+    expect(urgency).toHaveValue('critical')
+    expect(
+      screen.getByRole('option', {
+        name: 'Critical — life at risk (within 12h)',
+      }),
+    ).toBeInTheDocument()
+  })
 })

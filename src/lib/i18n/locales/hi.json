@@ -306,5 +306,17 @@
   "reliefRequest.category.boat.title": "नाव",
   "reliefRequest.category.boat.description": "फुलकाव / राफ्ट",
   "reliefRequest.category.other.title": "अन्य",
-  "reliefRequest.category.other.description": "शिशु / स्वच्छता"
+  "reliefRequest.category.other.description": "शिशु / स्वच्छता",
+  "reliefRequest.details.heading": "2. आवश्यकता विवरण",
+  "reliefRequest.details.hint": "आवश्यक विवरण",
+  "reliefRequest.details.itemLabel": "विशिष्ट सामग्री / विवरण",
+  "reliefRequest.details.itemPlaceholder": "जैसे: चावल, दाल, शिशु आहार, ओआरएस पैकेट",
+  "reliefRequest.details.voiceUnavailable": "वॉइस इनपुट अभी उपलब्ध नहीं है।",
+  "reliefRequest.details.beneficiariesLabel": "अनुमानित लाभार्थी (लोग)",
+  "reliefRequest.details.beneficiariesPlaceholder": "जैसे: 120",
+  "reliefRequest.details.urgencyLabel": "तात्कालिकता स्तर",
+  "reliefRequest.details.urgencyPlaceholder": "तात्कालिकता स्तर चुनें",
+  "reliefRequest.details.urgency.critical": "गंभीर — जीवन को खतरा (12 घंटे के भीतर)",
+  "reliefRequest.details.urgency.urgent": "तत्काल — 24 घंटे के भीतर",
+  "reliefRequest.details.urgency.moderate": "मध्यम — 2–3 दिन"
 }

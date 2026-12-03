@@ -7,6 +7,7 @@ import type {
 export type ReliefRequestDraftContextValue = {
   draft: ReliefRequestDraft
   selectCategory: (category: ReliefNeedCategory) => void
+  updateDraft: (patch: Partial<ReliefRequestDraft>) => void
 }
 
 export const ReliefRequestDraftContext =

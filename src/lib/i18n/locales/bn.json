@@ -306,5 +306,17 @@
   "reliefRequest.category.boat.title": "নৌকা",
   "reliefRequest.category.boat.description": "ফুটানো / রাফ্ট",
   "reliefRequest.category.other.title": "অন্যান্য",
-  "reliefRequest.category.other.description": "শিশু / স্বাস্থ্যবিধি"
+  "reliefRequest.category.other.description": "শিশু / স্বাস্থ্যবিধি",
+  "reliefRequest.details.heading": "২. প্রয়োজন বিবরণ",
+  "reliefRequest.details.hint": "প্রয়োজনীয় বিবরণ",
+  "reliefRequest.details.itemLabel": "নির্দিষ্ট সামগ্রী / বিবরণ",
+  "reliefRequest.details.itemPlaceholder": "যেমন: চাল, ডাল, শিশুর খাবার, ORS প্যাকেট",
+  "reliefRequest.details.voiceUnavailable": "ভয়েস ইনপুট এখন উপলব্ধ নয়।",
+  "reliefRequest.details.beneficiariesLabel": "আনুমানিক উপকারভোগী (জন)",
+  "reliefRequest.details.beneficiariesPlaceholder": "যেমন: ১২০",
+  "reliefRequest.details.urgencyLabel": "জরুরি অবস্থার মাত্রা",
+  "reliefRequest.details.urgencyPlaceholder": "জরুরি অবস্থার মাত্রা নির্বাচন করুন",
+  "reliefRequest.details.urgency.critical": "সংকটপূর্ণ — প্রাণের ঝুঁকি (১২ ঘণ্টার মধ্যে)",
+  "reliefRequest.details.urgency.urgent": "জরুরি — ২৪ ঘণ্টার মধ্যে",
+  "reliefRequest.details.urgency.moderate": "মাঝারি — ২–৩ দিন"
 }

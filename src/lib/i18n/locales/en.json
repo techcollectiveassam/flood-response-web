@@ -306,5 +306,17 @@
   "reliefRequest.category.boat.title": "Boat",
   "reliefRequest.category.boat.description": "Inflatable / raft",
   "reliefRequest.category.other.title": "Other",
-  "reliefRequest.category.other.description": "Baby / hygiene"
+  "reliefRequest.category.other.description": "Baby / hygiene",
+  "reliefRequest.details.heading": "2. Need details",
+  "reliefRequest.details.hint": "Required details",
+  "reliefRequest.details.itemLabel": "Specific item / description",
+  "reliefRequest.details.itemPlaceholder": "e.g. rice, lentils, baby food, ORS packets",
+  "reliefRequest.details.voiceUnavailable": "Voice input is not available yet.",
+  "reliefRequest.details.beneficiariesLabel": "Estimated beneficiaries (people)",
+  "reliefRequest.details.beneficiariesPlaceholder": "e.g. 120",
+  "reliefRequest.details.urgencyLabel": "Urgency level",
+  "reliefRequest.details.urgencyPlaceholder": "Select urgency level",
+  "reliefRequest.details.urgency.critical": "Critical — life at risk (within 12h)",
+  "reliefRequest.details.urgency.urgent": "Urgent — within 24h",
+  "reliefRequest.details.urgency.moderate": "Moderate — 2–3 days"
 }

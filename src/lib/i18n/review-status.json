@@ -282,7 +282,19 @@
     "reliefRequest.category.boat.title",
     "reliefRequest.category.boat.description",
     "reliefRequest.category.other.title",
-    "reliefRequest.category.other.description"
+    "reliefRequest.category.other.description",
+    "reliefRequest.details.heading",
+    "reliefRequest.details.hint",
+    "reliefRequest.details.itemLabel",
+    "reliefRequest.details.itemPlaceholder",
+    "reliefRequest.details.voiceUnavailable",
+    "reliefRequest.details.beneficiariesLabel",
+    "reliefRequest.details.beneficiariesPlaceholder",
+    "reliefRequest.details.urgencyLabel",
+    "reliefRequest.details.urgencyPlaceholder",
+    "reliefRequest.details.urgency.critical",
+    "reliefRequest.details.urgency.urgent",
+    "reliefRequest.details.urgency.moderate"
   ],
   "hi": [
     "desktopHeader.volunteer",
@@ -567,7 +579,19 @@
     "reliefRequest.category.boat.title",
     "reliefRequest.category.boat.description",
     "reliefRequest.category.other.title",
-    "reliefRequest.category.other.description"
+    "reliefRequest.category.other.description",
+    "reliefRequest.details.heading",
+    "reliefRequest.details.hint",
+    "reliefRequest.details.itemLabel",
+    "reliefRequest.details.itemPlaceholder",
+    "reliefRequest.details.voiceUnavailable",
+    "reliefRequest.details.beneficiariesLabel",
+    "reliefRequest.details.beneficiariesPlaceholder",
+    "reliefRequest.details.urgencyLabel",
+    "reliefRequest.details.urgencyPlaceholder",
+    "reliefRequest.details.urgency.critical",
+    "reliefRequest.details.urgency.urgent",
+    "reliefRequest.details.urgency.moderate"
   ],
   "bn": [
     "desktopHeader.volunteer",
@@ -852,6 +876,18 @@
     "reliefRequest.category.boat.title",
     "reliefRequest.category.boat.description",
     "reliefRequest.category.other.title",
-    "reliefRequest.category.other.description"
+    "reliefRequest.category.other.description",
+    "reliefRequest.details.heading",
+    "reliefRequest.details.hint",
+    "reliefRequest.details.itemLabel",
+    "reliefRequest.details.itemPlaceholder",
+    "reliefRequest.details.voiceUnavailable",
+    "reliefRequest.details.beneficiariesLabel",
+    "reliefRequest.details.beneficiariesPlaceholder",
+    "reliefRequest.details.urgencyLabel",
+    "reliefRequest.details.urgencyPlaceholder",
+    "reliefRequest.details.urgency.critical",
+    "reliefRequest.details.urgency.urgent",
+    "reliefRequest.details.urgency.moderate"
   ]
 }
