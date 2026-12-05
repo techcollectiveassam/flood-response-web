@@ -12,6 +12,7 @@ type NeedCategoryOptionProps = {
   titleKey: TranslationKey
   descriptionKey: TranslationKey
   checked: boolean
+  invalid?: boolean
   onSelect: (value: ReliefNeedCategory) => void
 }
 
@@ -22,6 +23,7 @@ export function NeedCategoryOption({
   titleKey,
   descriptionKey,
   checked,
+  invalid = false,
   onSelect,
 }: NeedCategoryOptionProps) {
   const { t } = useTranslation()
@@ -41,6 +43,7 @@ export function NeedCategoryOption({
         value={value}
         checked={checked}
         onChange={() => onSelect(value)}
+        aria-invalid={invalid || undefined}
         className="sr-only"
       />
 

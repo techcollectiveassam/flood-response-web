@@ -344,5 +344,16 @@
   "reliefRequest.fulfillment.tip": "यदि सड़क बाढ़ से डूबी है और डिलीवरी के लिए छोटी नावों की आवश्यकता है तो उल्लेख करें।",
   "reliefRequest.error.contactRequired": "मोबाइल नंबर दर्ज करें या डिलीवरी स्थान दर्ज करें।",
   "reliefRequest.error.mobileInvalid": "वैध 10 अंकों का मोबाइल नंबर दर्ज करें, वैकल्पिक रूप से +91 के साथ।",
-  "reliefRequest.error.categoryUnavailable": "यह आवश्यकता श्रेणी अभी उपलब्ध नहीं है। कोई दूसरी श्रेणी चुनें।"
+  "reliefRequest.error.categoryUnavailable": "यह आवश्यकता श्रेणी अभी उपलब्ध नहीं है। कोई दूसरी श्रेणी चुनें।",
+  "reliefRequest.error.categoryRequired": "आवश्यकता श्रेणी चुनें।",
+  "reliefRequest.error.itemRequired": "आवश्यक सामग्री का विवरण दर्ज करें।",
+  "reliefRequest.error.beneficiariesRequired": "सहायता आवश्यक लोगों की संख्या दर्ज करें।",
+  "reliefRequest.error.beneficiariesInvalid": "शून्य से अधिक पूर्ण संख्या दर्ज करें।",
+  "reliefRequest.error.urgencyRequired": "तात्कालिकता स्तर चुनें।",
+  "reliefRequest.actions.submit": "अनुरोध जमा करें",
+  "reliefRequest.actions.submitting": "अनुरोध जमा हो रहा है…",
+  "reliefRequest.actions.cancel": "रद्द करें",
+  "reliefRequest.success.title": "अनुरोध जमा हो गया",
+  "reliefRequest.success.reference": "संदर्भ: {referenceId}",
+  "reliefRequest.success.submitAnother": "दूसरा अनुरोध जमा करें"
 }

@@ -1,9 +1,36 @@
 import userEvent from '@testing-library/user-event'
+import { http, HttpResponse } from 'msw'
 import { MemoryRouter } from 'react-router'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { renderWithProviders, screen, within } from '@/testing/test-utils'
+import {
+  renderWithProviders,
+  screen,
+  waitFor,
+  within,
+} from '@/testing/test-utils'
 import { i18n } from '@/lib/i18n/i18n'
+import { server } from '@/testing/mocks/server'
 import { RequestReliefPage } from './request-relief-page'
+
+const DISASTER_REF_ID = '3f2a9c1e-7b4d-4e2a-9c1e-5d6f7a8b9c0d'
+
+const createdReliefRequestResponse = {
+  data: {
+    ref_id: '4f2a9c1e-7b4d-4e2a-9c1e-5d6f7a8b9c0d',
+    disaster_ref_id: DISASTER_REF_ID,
+    category: {
+      code: 'food',
+      name: 'Food',
+    },
+    urgency: 'high',
+    status: 'pending',
+    description: 'Rice and lentils',
+    people_count: 4,
+    contact_mobile: '9876543210',
+    created_at: '2026-12-05T00:00:00Z',
+    updated_at: '2026-12-05T00:00:00Z',
+  },
+} as const
 
 const originalGeolocation = Object.getOwnPropertyDescriptor(
   navigator,
@@ -44,12 +71,50 @@ function renderPage() {
   )
 }
 
+function stubSuccessfulSubmission() {
+  let requestBody: unknown
+
+  server.use(
+    http.post('*/api/v1/relief-requests', async ({ request }) => {
+      requestBody = await request.json()
+      return HttpResponse.json(createdReliefRequestResponse, { status: 201 })
+    }),
+  )
+
+  return () => requestBody
+}
+
+async function fillValidDraft() {
+  await userEvent.click(screen.getByRole('radio', { name: /^Food/ }))
+  await userEvent.type(
+    screen.getByRole('textbox', { name: 'Specific item / description' }),
+    'Rice and lentils',
+  )
+  await userEvent.type(
+    screen.getByRole('textbox', {
+      name: 'Estimated beneficiaries (people)',
+    }),
+    '4',
+  )
+  await userEvent.selectOptions(
+    screen.getByRole('combobox', { name: 'Urgency level' }),
+    'critical',
+  )
+  await userEvent.type(
+    screen.getByRole('textbox', { name: 'Mobile number' }),
+    '9876543210',
+  )
+}
+
 describe('RequestReliefPage', () => {
   beforeEach(async () => {
     await i18n.changeLanguage('en')
+    vi.stubEnv('VITE_DISASTER_REF_ID', DISASTER_REF_ID)
   })
 
   afterEach(() => {
+    vi.unstubAllEnvs()
+
     if (originalGeolocation) {
       Object.defineProperty(navigator, 'geolocation', originalGeolocation)
     } else {
@@ -387,5 +452,232 @@ describe('RequestReliefPage', () => {
         'Mention if road is flooded and small boats are needed for delivery.',
       ),
     ).toBeVisible()
+  })
+
+  it('blocks submission and marks every empty required field', async () => {
+    let requestCount = 0
+
+    server.use(
+      http.post('*/api/v1/relief-requests', () => {
+        requestCount += 1
+        return HttpResponse.json(createdReliefRequestResponse, { status: 201 })
+      }),
+    )
+
+    renderPage()
+
+    await userEvent.click(
+      screen.getByRole('button', { name: 'Submit request' }),
+    )
+
+    expect(screen.getByText('Select a need category.')).toBeInTheDocument()
+    expect(screen.getByText('Describe the items needed.')).toBeInTheDocument()
+    expect(
+      screen.getByText('Enter the number of people who need help.'),
+    ).toBeInTheDocument()
+    expect(screen.getByText('Select an urgency level.')).toBeInTheDocument()
+    expect(
+      screen.getByText('Add a mobile number or capture a delivery point.'),
+    ).toBeInTheDocument()
+    expect(requestCount).toBe(0)
+
+    await waitFor(() => {
+      expect(screen.getByRole('radio', { name: /^Food/ })).toHaveFocus()
+    })
+  })
+
+  it('submits a valid draft and shows the reference inline', async () => {
+    const getRequestBody = stubSuccessfulSubmission()
+
+    renderPage()
+    await fillValidDraft()
+
+    await userEvent.click(
+      screen.getByRole('button', { name: 'Submit request' }),
+    )
+
+    expect(await screen.findByRole('status')).toHaveTextContent(
+      'Request submitted',
+    )
+    expect(
+      screen.getByText(/Reference: 4f2a9c1e-7b4d-4e2a-9c1e-5d6f7a8b9c0d/),
+    ).toBeInTheDocument()
+    expect(getRequestBody()).toEqual({
+      disaster_ref_id: DISASTER_REF_ID,
+      category_code: 'food',
+      urgency: 'high',
+      description: 'Rice and lentils',
+      people_count: 4,
+      contact_mobile: '9876543210',
+    })
+  })
+
+  it('submits a delivery point without a mobile number', async () => {
+    const getRequestBody = stubSuccessfulSubmission()
+    stubSuccessfulGeolocation()
+    renderPage()
+
+    await userEvent.click(screen.getByRole('radio', { name: /^Food/ }))
+    await userEvent.type(
+      screen.getByRole('textbox', { name: 'Specific item / description' }),
+      'Rice and lentils',
+    )
+    await userEvent.type(
+      screen.getByRole('textbox', {
+        name: 'Estimated beneficiaries (people)',
+      }),
+      '4',
+    )
+    await userEvent.selectOptions(
+      screen.getByRole('combobox', { name: 'Urgency level' }),
+      'critical',
+    )
+    await userEvent.click(
+      screen.getByRole('button', { name: 'Use my current location' }),
+    )
+    await screen.findByText('Delivery point captured')
+
+    await userEvent.click(
+      screen.getByRole('button', { name: 'Submit request' }),
+    )
+
+    await screen.findByRole('status')
+
+    expect(getRequestBody()).toEqual({
+      disaster_ref_id: DISASTER_REF_ID,
+      category_code: 'food',
+      urgency: 'high',
+      description: 'Rice and lentils',
+      people_count: 4,
+      location: {
+        latitude: 26.7509,
+        longitude: 94.2037,
+      },
+    })
+  })
+
+  it('keeps the form and shows a localized server error', async () => {
+    server.use(
+      http.post('*/api/v1/relief-requests', () =>
+        HttpResponse.json(
+          {
+            error: {
+              code: 'internal_error',
+              message: 'internal server error',
+            },
+          },
+          { status: 500 },
+        ),
+      ),
+    )
+
+    renderPage()
+    await fillValidDraft()
+    await userEvent.click(
+      screen.getByRole('button', { name: 'Submit request' }),
+    )
+
+    expect(await screen.findByRole('alert')).toHaveTextContent(
+      'The server encountered an error. Please try again later.',
+    )
+    expect(
+      screen.getByRole('heading', {
+        level: 1,
+        name: 'Request Relief Resources',
+      }),
+    ).toBeInTheDocument()
+    expect(
+      screen.getByRole('button', { name: 'Submit request' }),
+    ).toBeEnabled()
+    expect(screen.queryByRole('status')).not.toBeInTheDocument()
+  })
+
+  it('shows the category-specific error when the backend lacks the category', async () => {
+    server.use(
+      http.post('*/api/v1/relief-requests', () =>
+        HttpResponse.json(
+          {
+            error: {
+              code: 'relief_request_category_not_found',
+              message: 'relief request category not found',
+            },
+          },
+          { status: 404 },
+        ),
+      ),
+    )
+
+    renderPage()
+    await fillValidDraft()
+    await userEvent.click(
+      screen.getByRole('button', { name: 'Submit request' }),
+    )
+
+    expect(await screen.findByRole('alert')).toHaveTextContent(
+      'This need category is not available right now. Choose another category.',
+    )
+  })
+
+  it('rejects an incomplete mobile number before submitting', async () => {
+    let requestCount = 0
+
+    server.use(
+      http.post('*/api/v1/relief-requests', () => {
+        requestCount += 1
+        return HttpResponse.json(createdReliefRequestResponse, { status: 201 })
+      }),
+    )
+
+    renderPage()
+    await fillValidDraft()
+
+    const mobile = screen.getByRole('textbox', { name: 'Mobile number' })
+
+    await userEvent.clear(mobile)
+    await userEvent.type(mobile, '12345')
+    await userEvent.click(
+      screen.getByRole('button', { name: 'Submit request' }),
+    )
+
+    expect(
+      screen.getByText(
+        'Enter a valid 10-digit mobile number, optionally with +91.',
+      ),
+    ).toBeInTheDocument()
+    expect(requestCount).toBe(0)
+  })
+
+  it('resets the form after submitting another request', async () => {
+    stubSuccessfulSubmission()
+
+    renderPage()
+    await fillValidDraft()
+    await userEvent.click(
+      screen.getByRole('button', { name: 'Submit request' }),
+    )
+    await screen.findByRole('status')
+
+    await userEvent.click(
+      screen.getByRole('button', { name: 'Submit another request' }),
+    )
+
+    expect(screen.queryByRole('status')).not.toBeInTheDocument()
+    expect(
+      screen.getByRole('radio', { name: /^Food/ }),
+    ).not.toBeChecked()
+    expect(
+      screen.getByRole('textbox', { name: 'Specific item / description' }),
+    ).toHaveValue('')
+    expect(
+      screen.getByRole('textbox', {
+        name: 'Estimated beneficiaries (people)',
+      }),
+    ).toHaveValue('')
+    expect(
+      screen.getByRole('combobox', { name: 'Urgency level' }),
+    ).toHaveValue('')
+    expect(
+      screen.getByRole('textbox', { name: 'Mobile number' }),
+    ).toHaveValue('')
   })
 })

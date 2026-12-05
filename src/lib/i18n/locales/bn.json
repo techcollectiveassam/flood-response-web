@@ -344,5 +344,16 @@
   "reliefRequest.fulfillment.tip": "রাস্তা বন্যায় ডুবে থাকলে এবং ডেলিভারির জন্য ছোট নৌকা প্রয়োজন হলে উল্লেখ করুন।",
   "reliefRequest.error.contactRequired": "মোবাইল নম্বর দিন বা ডেলিভারি পয়েন্ট নথিভুক্ত করুন।",
   "reliefRequest.error.mobileInvalid": "একটি বৈধ ১০-সংখ্যার মোবাইল নম্বর দিন, ঐচ্ছিকভাবে +91 সহ।",
-  "reliefRequest.error.categoryUnavailable": "এই প্রয়োজন শ্রেণিটি এখন উপলব্ধ নয়। অন্য একটি শ্রেণি বেছে নিন।"
+  "reliefRequest.error.categoryUnavailable": "এই প্রয়োজন শ্রেণিটি এখন উপলব্ধ নয়। অন্য একটি শ্রেণি বেছে নিন।",
+  "reliefRequest.error.categoryRequired": "প্রয়োজন বিভাগ নির্বাচন করুন।",
+  "reliefRequest.error.itemRequired": "প্রয়োজনীয় সামগ্রীর বিবরণ দিন।",
+  "reliefRequest.error.beneficiariesRequired": "সহায়তা প্রয়োজন এমন মানুষের সংখ্যা দিন।",
+  "reliefRequest.error.beneficiariesInvalid": "শূন্যের বেশি একটি পূর্ণ সংখ্যা দিন।",
+  "reliefRequest.error.urgencyRequired": "তাত্ক্ষণিকতার স্তর নির্বাচন করুন।",
+  "reliefRequest.actions.submit": "অনুরোধ জমা দিন",
+  "reliefRequest.actions.submitting": "অনুরোধ জমা হচ্ছে…",
+  "reliefRequest.actions.cancel": "বাতিল করুন",
+  "reliefRequest.success.title": "অনুরোধ জমা হয়েছে",
+  "reliefRequest.success.reference": "সূত্র: {referenceId}",
+  "reliefRequest.success.submitAnother": "আরেকটি অনুরোধ জমা দিন"
 }

@@ -6,6 +6,11 @@ import { normalizeDigits } from '@/lib/normalize-digits'
 import { cn } from '@/lib/utils'
 import { useReliefRequestDraft } from '../contexts/relief-request-draft-context'
 import type { ReliefUrgency } from '../types/relief-request-draft'
+import type { ReliefRequestFieldErrors } from '../utils/validate-relief-request'
+
+type NeedDetailsCardProps = {
+  errors: ReliefRequestFieldErrors
+}
 
 const urgencyOptions: Array<{
   value: ReliefUrgency
@@ -41,13 +46,16 @@ function normalizeCount(value: string): string {
   return normalizeDigits(value).replace(/\D/g, '')
 }
 
-export function NeedDetailsCard() {
+export function NeedDetailsCard({ errors }: NeedDetailsCardProps) {
   const { t } = useTranslation()
   const { draft, updateDraft } = useReliefRequestDraft()
   const headingId = useId()
   const itemId = useId()
+  const itemErrorId = useId()
   const beneficiariesId = useId()
+  const beneficiariesErrorId = useId()
   const urgencyId = useId()
+  const urgencyErrorId = useId()
 
   return (
     <section aria-labelledby={headingId} className="space-y-3">
@@ -88,7 +96,11 @@ export function NeedDetailsCard() {
               }
               placeholder={t('reliefRequest.details.itemPlaceholder')}
               aria-required="true"
-              className="h-12 w-full rounded-xl border border-border bg-background px-3 pr-12 text-sm text-foreground placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50"
+              aria-invalid={errors.itemDescription ? true : undefined}
+              aria-describedby={
+                errors.itemDescription ? itemErrorId : undefined
+              }
+              className="h-12 w-full rounded-xl border border-border bg-background px-3 pr-12 text-sm text-foreground placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50 aria-invalid:border-destructive"
             />
 
             <button
@@ -101,6 +113,16 @@ export function NeedDetailsCard() {
               <Mic className="size-4" aria-hidden="true" />
             </button>
           </div>
+
+          {errors.itemDescription && (
+            <p
+              id={itemErrorId}
+              role="alert"
+              className="mt-1 text-xs font-semibold text-destructive"
+            >
+              {t(errors.itemDescription)}
+            </p>
+          )}
         </div>
 
         <div>
@@ -125,8 +147,22 @@ export function NeedDetailsCard() {
             }
             placeholder={t('reliefRequest.details.beneficiariesPlaceholder')}
             aria-required="true"
-            className="mt-1 h-12 w-full rounded-xl border border-border bg-background px-3 text-sm text-foreground placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50"
+            aria-invalid={errors.beneficiaries ? true : undefined}
+            aria-describedby={
+              errors.beneficiaries ? beneficiariesErrorId : undefined
+            }
+            className="mt-1 h-12 w-full rounded-xl border border-border bg-background px-3 text-sm text-foreground placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50 aria-invalid:border-destructive"
           />
+
+          {errors.beneficiaries && (
+            <p
+              id={beneficiariesErrorId}
+              role="alert"
+              className="mt-1 text-xs font-semibold text-destructive"
+            >
+              {t(errors.beneficiaries)}
+            </p>
+          )}
         </div>
 
         <div>
@@ -150,8 +186,10 @@ export function NeedDetailsCard() {
                 }
               }}
               aria-required="true"
+              aria-invalid={errors.urgency ? true : undefined}
+              aria-describedby={errors.urgency ? urgencyErrorId : undefined}
               className={cn(
-                'h-12 w-full appearance-none rounded-xl border px-3 pr-10 text-sm font-semibold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50',
+                'h-12 w-full appearance-none rounded-xl border px-3 pr-10 text-sm font-semibold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50 aria-invalid:border-destructive',
                 draft.urgency
                   ? urgencyToneClassNames[draft.urgency]
                   : 'border-border bg-background text-muted-foreground',
@@ -172,6 +210,16 @@ export function NeedDetailsCard() {
               aria-hidden="true"
             />
           </div>
+
+          {errors.urgency && (
+            <p
+              id={urgencyErrorId}
+              role="alert"
+              className="mt-1 text-xs font-semibold text-destructive"
+            >
+              {t(errors.urgency)}
+            </p>
+          )}
         </div>
       </div>
     </section>

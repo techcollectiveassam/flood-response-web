@@ -48,7 +48,13 @@ function formatCoordinates(
   return `${formatCoordinate(point.latitude, 'N', 'S', language)}, ${formatCoordinate(point.longitude, 'E', 'W', language)}`
 }
 
-export function DeliveryPointCard() {
+type DeliveryPointCardProps = {
+  contactErrorKey?: TranslationKey | null
+}
+
+export function DeliveryPointCard({
+  contactErrorKey,
+}: DeliveryPointCardProps) {
   const { t, i18n } = useTranslation()
   const language = resolveLanguage(i18n.resolvedLanguage ?? i18n.language)
   const { draft, updateDraft } = useReliefRequestDraft()
@@ -56,6 +62,7 @@ export function DeliveryPointCard() {
   const headingId = useId()
   const mobileId = useId()
   const mobileHintId = useId()
+  const mobileErrorId = useId()
 
   const deliveryPoint = draft.deliveryPoint
 
@@ -212,8 +219,13 @@ export function DeliveryPointCard() {
                 })
               }
               placeholder={t('reliefRequest.location.mobilePlaceholder')}
-              aria-describedby={mobileHintId}
-              className="h-12 w-full rounded-xl border border-border bg-background px-3 text-sm text-foreground placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50"
+              aria-invalid={contactErrorKey ? true : undefined}
+              aria-describedby={
+                contactErrorKey
+                  ? `${mobileHintId} ${mobileErrorId}`
+                  : mobileHintId
+              }
+              className="h-12 w-full rounded-xl border border-border bg-background px-3 text-sm text-foreground placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50 aria-invalid:border-destructive"
             />
 
             <p
@@ -226,6 +238,16 @@ export function DeliveryPointCard() {
                   : 'reliefRequest.location.mobileHint',
               )}
             </p>
+
+            {contactErrorKey && (
+              <p
+                id={mobileErrorId}
+                role="alert"
+                className="text-xs font-semibold text-destructive"
+              >
+                {t(contactErrorKey)}
+              </p>
+            )}
           </div>
 
           <p className="flex items-start gap-2 border-t border-border-subtle pt-3 text-[11px] leading-snug text-muted-foreground">

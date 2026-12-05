@@ -320,7 +320,18 @@
     "reliefRequest.location.gpsUnsupported",
     "reliefRequest.error.contactRequired",
     "reliefRequest.error.mobileInvalid",
-    "reliefRequest.error.categoryUnavailable"
+    "reliefRequest.error.categoryUnavailable",
+    "reliefRequest.error.categoryRequired",
+    "reliefRequest.error.itemRequired",
+    "reliefRequest.error.beneficiariesRequired",
+    "reliefRequest.error.beneficiariesInvalid",
+    "reliefRequest.error.urgencyRequired",
+    "reliefRequest.actions.submit",
+    "reliefRequest.actions.submitting",
+    "reliefRequest.actions.cancel",
+    "reliefRequest.success.title",
+    "reliefRequest.success.reference",
+    "reliefRequest.success.submitAnother"
   ],
   "hi": [
     "desktopHeader.volunteer",
@@ -643,7 +654,18 @@
     "reliefRequest.location.gpsUnsupported",
     "reliefRequest.error.contactRequired",
     "reliefRequest.error.mobileInvalid",
-    "reliefRequest.error.categoryUnavailable"
+    "reliefRequest.error.categoryUnavailable",
+    "reliefRequest.error.categoryRequired",
+    "reliefRequest.error.itemRequired",
+    "reliefRequest.error.beneficiariesRequired",
+    "reliefRequest.error.beneficiariesInvalid",
+    "reliefRequest.error.urgencyRequired",
+    "reliefRequest.actions.submit",
+    "reliefRequest.actions.submitting",
+    "reliefRequest.actions.cancel",
+    "reliefRequest.success.title",
+    "reliefRequest.success.reference",
+    "reliefRequest.success.submitAnother"
   ],
   "bn": [
     "desktopHeader.volunteer",
@@ -966,6 +988,17 @@
     "reliefRequest.location.gpsUnsupported",
     "reliefRequest.error.contactRequired",
     "reliefRequest.error.mobileInvalid",
-    "reliefRequest.error.categoryUnavailable"
+    "reliefRequest.error.categoryUnavailable",
+    "reliefRequest.error.categoryRequired",
+    "reliefRequest.error.itemRequired",
+    "reliefRequest.error.beneficiariesRequired",
+    "reliefRequest.error.beneficiariesInvalid",
+    "reliefRequest.error.urgencyRequired",
+    "reliefRequest.actions.submit",
+    "reliefRequest.actions.submitting",
+    "reliefRequest.actions.cancel",
+    "reliefRequest.success.title",
+    "reliefRequest.success.reference",
+    "reliefRequest.success.submitAnother"
   ]
 }
