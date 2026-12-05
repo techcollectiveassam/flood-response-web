@@ -10,6 +10,7 @@ import {
   LOCATION_UNAVAILABLE_ERROR_CODE,
   normalizeApiError,
   PERMISSION_DENIED_ERROR_CODE,
+  RELIEF_REQUEST_CATEGORY_NOT_FOUND_ERROR_CODE,
 } from './api-error'
 
 const request = new Request('https://example.test/api/v1/sos', {
@@ -73,6 +74,15 @@ describe('getApiErrorKey', () => {
     expect(getApiErrorKey({ code: LOCATION_UNAVAILABLE_ERROR_CODE })).toBe(
       'sos.create.locationRequired',
     )
+  })
+
+  it('maps relief request category errors before the generic 404 key', () => {
+    expect(
+      getApiErrorKey({
+        status: 404,
+        code: RELIEF_REQUEST_CATEGORY_NOT_FOUND_ERROR_CODE,
+      }),
+    ).toBe('reliefRequest.error.categoryUnavailable')
   })
 
   it('falls back to the unknown error key', () => {
@@ -165,6 +175,26 @@ describe('normalizeApiError', () => {
 
     expect(unavailableError.code).toBe(LOCATION_UNAVAILABLE_ERROR_CODE)
     expect(unavailableError.cause).toBe(unavailableCause)
+  })
+
+  it('preserves relief request category error codes from HTTP responses', () => {
+    const cause = createHttpError(
+      {
+        error: {
+          code: RELIEF_REQUEST_CATEGORY_NOT_FOUND_ERROR_CODE,
+          message: 'relief request category not found',
+        },
+      },
+      404,
+    )
+
+    const error = normalizeApiError(cause)
+
+    expect(error.status).toBe(404)
+    expect(error.code).toBe(RELIEF_REQUEST_CATEGORY_NOT_FOUND_ERROR_CODE)
+    expect(getApiErrorKey(error)).toBe(
+      'reliefRequest.error.categoryUnavailable',
+    )
   })
 
   it('returns existing ApiError instances unchanged', () => {

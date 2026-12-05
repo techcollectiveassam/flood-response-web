@@ -14,6 +14,10 @@ import { useReliefRequestDraft } from '../contexts/relief-request-draft-context'
 import type { ReliefNeedCategory } from '../types/relief-request-draft'
 import { NeedCategoryOption } from './need-category-option'
 
+type NeedCategoryGridProps = {
+  errorKey?: TranslationKey | null
+}
+
 type NeedCategoryOptionConfig = {
   value: ReliefNeedCategory
   icon: LucideIcon
@@ -67,11 +71,12 @@ const needCategoryOptions: NeedCategoryOptionConfig[] = [
   },
 ]
 
-export function NeedCategoryGrid() {
+export function NeedCategoryGrid({ errorKey }: NeedCategoryGridProps) {
   const { t } = useTranslation()
   const { draft, selectCategory } = useReliefRequestDraft()
   const headingId = useId()
   const hintId = useId()
+  const errorId = useId()
 
   return (
     <section aria-labelledby={headingId} className="space-y-3">
@@ -90,8 +95,9 @@ export function NeedCategoryGrid() {
       <fieldset
         role="radiogroup"
         aria-labelledby={headingId}
-        aria-describedby={hintId}
+        aria-describedby={errorKey ? `${hintId} ${errorId}` : hintId}
         aria-required="true"
+        aria-invalid={errorKey ? true : undefined}
         className="grid grid-cols-3 gap-2"
       >
         {needCategoryOptions.map((option) => (
@@ -103,10 +109,20 @@ export function NeedCategoryGrid() {
             titleKey={option.titleKey}
             descriptionKey={option.descriptionKey}
             checked={draft.category === option.value}
+            invalid={Boolean(errorKey)}
             onSelect={selectCategory}
           />
         ))}
       </fieldset>
+
+      {errorKey && (
+        <p
+          id={errorId}
+          className="text-xs font-semibold text-destructive"
+        >
+          {t(errorKey)}
+        </p>
+      )}
     </section>
   )
 }

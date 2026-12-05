@@ -343,5 +343,17 @@
   "reliefRequest.fulfillment.step3": "এছএমএছ / স্থানীয় সম্প্ৰচাৰৰ জৰিয়তে স্থিতি ট্ৰেক কৰক",
   "reliefRequest.fulfillment.tip": "পথ বানপানীত ডুব গ'লে আৰু যোগানৰ বাবে সৰু নাওৰ প্ৰয়োজন হ'লে উল্লেখ কৰক।",
   "reliefRequest.error.contactRequired": "ম'বাইল নম্বৰ দিয়ক বা যোগান স্থান লিপিবদ্ধ কৰক।",
-  "reliefRequest.error.mobileInvalid": "এটা বৈধ ১০-অংকৰ ম'বাইল নম্বৰ দিয়ক, ইচ্ছা কৰিলে +91 সহ।"
+  "reliefRequest.error.mobileInvalid": "এটা বৈধ ১০-অংকৰ ম'বাইল নম্বৰ দিয়ক।",
+  "reliefRequest.error.categoryUnavailable": "এই প্ৰয়োজন শ্ৰেণীটো এতিয়া উপলব্ধ নহয়। আন এটা শ্ৰেণী বাছনি কৰক।",
+  "reliefRequest.error.categoryRequired": "প্ৰয়োজনৰ শ্ৰেণী এটা বাছনি কৰক।",
+  "reliefRequest.error.itemRequired": "প্ৰয়োজনীয় সামগ্ৰীৰ বিৱৰণ দিয়ক।",
+  "reliefRequest.error.beneficiariesRequired": "সহায়ৰ প্ৰয়োজন থকা লোকৰ সংখ্যা দিয়ক।",
+  "reliefRequest.error.beneficiariesInvalid": "শূন্যৰ পৰা অধিক এটা সম্পূৰ্ণ সংখ্যা দিয়ক।",
+  "reliefRequest.error.urgencyRequired": "জৰুৰীতাৰ স্তৰ বাছনি কৰক।",
+  "reliefRequest.actions.submit": "অনুৰোধ দাখিল কৰক",
+  "reliefRequest.actions.submitting": "অনুৰোধ দাখিল কৰি আছে…",
+  "reliefRequest.actions.cancel": "বাতিল কৰক",
+  "reliefRequest.success.title": "অনুৰোধ দাখিল হ'ল",
+  "reliefRequest.success.reference": "প্ৰসংগ: {referenceId}",
+  "reliefRequest.success.submitAnother": "আন এটা অনুৰোধ দাখিল কৰক"
 }

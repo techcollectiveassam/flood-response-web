@@ -12,6 +12,7 @@ type NeedCategoryOptionProps = {
   titleKey: TranslationKey
   descriptionKey: TranslationKey
   checked: boolean
+  invalid?: boolean
   onSelect: (value: ReliefNeedCategory) => void
 }
 
@@ -22,6 +23,7 @@ export function NeedCategoryOption({
   titleKey,
   descriptionKey,
   checked,
+  invalid = false,
   onSelect,
 }: NeedCategoryOptionProps) {
   const { t } = useTranslation()
@@ -29,10 +31,12 @@ export function NeedCategoryOption({
   return (
     <label
       className={cn(
-        'relative flex min-h-[6.5rem] cursor-pointer flex-col items-center justify-center rounded-xl border-2 px-2 py-2.5 text-center transition-colors focus-within:outline-none focus-within:ring-2 focus-within:ring-ring/50',
+        'relative flex min-h-[6.5rem] cursor-pointer flex-col items-center justify-center rounded-xl border-2 px-2 py-2.5 text-center transition-colors focus-within:outline-none focus-within:ring-2 focus-within:ring-ring/50 has-disabled:cursor-not-allowed has-disabled:opacity-60',
         checked
           ? 'border-primary bg-primary-soft/50'
-          : 'border-border-subtle bg-card hover:border-border',
+          : invalid
+            ? 'border-destructive bg-card hover:border-destructive'
+            : 'border-border-subtle bg-card hover:border-border',
       )}
     >
       <input
@@ -41,6 +45,7 @@ export function NeedCategoryOption({
         value={value}
         checked={checked}
         onChange={() => onSelect(value)}
+        aria-invalid={invalid || undefined}
         className="sr-only"
       />
 

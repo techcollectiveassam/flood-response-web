@@ -3,20 +3,13 @@ import { normalizeDigits } from '@/lib/normalize-digits'
 export type ContactValidationError = 'required' | 'invalid' | null
 
 export function normalizeMobileNumber(value: string): string {
-  const normalized = normalizeDigits(value)
-  const hasLeadingPlus = normalized.trimStart().startsWith('+')
-  const digits = normalized.replace(/\D/g, '')
-
-  return hasLeadingPlus ? `+${digits}` : digits
+  return normalizeDigits(value).replace(/\D/g, '')
 }
 
 export function isValidMobileNumber(value: string): boolean {
   const digits = normalizeDigits(value).replace(/\D/g, '')
 
-  return (
-    digits.length === 10 ||
-    (digits.length === 12 && digits.startsWith('91'))
-  )
+  return /^\d{10}$/.test(digits)
 }
 
 export function validateContact(

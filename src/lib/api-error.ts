@@ -9,6 +9,8 @@ import type { TranslationKey } from './i18n/catalog'
 
 export const PERMISSION_DENIED_ERROR_CODE = 'PERMISSION_DENIED'
 export const LOCATION_UNAVAILABLE_ERROR_CODE = 'LOCATION_UNAVAILABLE'
+export const RELIEF_REQUEST_CATEGORY_NOT_FOUND_ERROR_CODE =
+  'relief_request_category_not_found'
 
 export const API_ERROR_CODES = {
   HTTP: 'HTTP_ERROR',
@@ -81,6 +83,7 @@ const NETWORK_ERROR_NAMES = new Set(['NetworkError', 'TimeoutError'])
 const KNOWN_DOMAIN_CODES = new Set([
   PERMISSION_DENIED_ERROR_CODE,
   LOCATION_UNAVAILABLE_ERROR_CODE,
+  RELIEF_REQUEST_CATEGORY_NOT_FOUND_ERROR_CODE,
 ])
 
 const fieldErrorSchema = z.object({
@@ -215,6 +218,10 @@ export function getApiErrorKey(error: unknown): TranslationKey {
   const errorLike = asApiErrorLike(error)
   if (!errorLike) {
     return 'apiError.unknown'
+  }
+
+  if (errorLike.code === RELIEF_REQUEST_CATEGORY_NOT_FOUND_ERROR_CODE) {
+    return 'reliefRequest.error.categoryUnavailable'
   }
 
   const httpStatus = getHttpStatus(errorLike)

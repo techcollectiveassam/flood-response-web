@@ -343,5 +343,17 @@
   "reliefRequest.fulfillment.step3": "Track status via SMS / local broadcast",
   "reliefRequest.fulfillment.tip": "Mention if road is flooded and small boats are needed for delivery.",
   "reliefRequest.error.contactRequired": "Add a mobile number or capture a delivery point.",
-  "reliefRequest.error.mobileInvalid": "Enter a valid 10-digit mobile number, optionally with +91."
+  "reliefRequest.error.mobileInvalid": "Enter a valid 10-digit mobile number.",
+  "reliefRequest.error.categoryUnavailable": "This need category is not available right now. Choose another category.",
+  "reliefRequest.error.categoryRequired": "Select a need category.",
+  "reliefRequest.error.itemRequired": "Describe the items needed.",
+  "reliefRequest.error.beneficiariesRequired": "Enter the number of people who need help.",
+  "reliefRequest.error.beneficiariesInvalid": "Enter a whole number of people greater than zero.",
+  "reliefRequest.error.urgencyRequired": "Select an urgency level.",
+  "reliefRequest.actions.submit": "Submit request",
+  "reliefRequest.actions.submitting": "Submitting request…",
+  "reliefRequest.actions.cancel": "Cancel",
+  "reliefRequest.success.title": "Request submitted",
+  "reliefRequest.success.reference": "Reference: {referenceId}",
+  "reliefRequest.success.submitAnother": "Submit another request"
 }
