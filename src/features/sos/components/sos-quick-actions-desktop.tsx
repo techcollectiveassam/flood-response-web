@@ -209,6 +209,7 @@ export function SosQuickActionsDesktop() {
           description={t('home.action.requestRelief.detail')}
           tag={t('home.action.requestRelief.tag')}
           tone="info"
+          to={buildLocalizedPath(language, '/relief-requests/new')}
         />
       </div>
 

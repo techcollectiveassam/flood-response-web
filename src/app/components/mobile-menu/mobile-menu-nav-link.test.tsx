@@ -3,6 +3,7 @@ import { createMemoryRouter, RouterProvider } from 'react-router'
 import { beforeEach, describe, expect, it } from 'vitest'
 import { renderWithProviders, screen } from '@/testing/test-utils'
 import { i18n } from '@/lib/i18n/i18n'
+import { mobileMenuGroups } from './mobile-menu-config'
 import type { MobileMenuItem } from './mobile-menu-config'
 import { MobileMenuNavLink } from './mobile-menu-nav-link'
 
@@ -10,6 +11,18 @@ const sosItem: MobileMenuItem = {
   labelKey: 'mobileMenu.item.reportFloodedArea',
   icon: MapPin,
   to: '/sos',
+}
+
+function findMenuItem(labelKey: MobileMenuItem['labelKey']): MobileMenuItem {
+  const item = mobileMenuGroups
+    .flatMap((group) => group.items)
+    .find((menuItem) => menuItem.labelKey === labelKey)
+
+  if (!item) {
+    throw new Error(`Missing menu item: ${labelKey}`)
+  }
+
+  return item
 }
 
 function renderLink(item: MobileMenuItem, initialEntry: string) {
@@ -83,5 +96,19 @@ describe('MobileMenuNavLink', () => {
     expect(screen.getByRole('link', { name: 'Report Flooded Area' })).not.toHaveAttribute(
       'aria-current',
     )
+  })
+
+  it('links request relief to the creation page and marks it current there', () => {
+    renderLink(
+      findMenuItem('mobileMenu.item.requestRelief'),
+      '/en/relief-requests/new',
+    )
+
+    const link = screen.getByRole('link', {
+      name: 'Request Food & Medical Relief',
+    })
+
+    expect(link).toHaveAttribute('href', '/en/relief-requests/new')
+    expect(link).toHaveAttribute('aria-current', 'page')
   })
 })
