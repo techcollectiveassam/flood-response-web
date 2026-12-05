@@ -37,7 +37,7 @@ export const mobileMenuGroups: MobileMenuGroup[] = [
       {
         labelKey: 'mobileMenu.item.requestRelief',
         icon: BriefcaseMedical,
-        to: '#',
+        to: '/relief-requests/new',
       },
       {
         labelKey: 'mobileMenu.item.emergencySos',

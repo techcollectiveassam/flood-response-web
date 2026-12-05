@@ -1,6 +1,7 @@
 import { createBrowserRouter, redirect } from 'react-router'
 import type { LoaderFunctionArgs, RouteObject } from 'react-router'
 import { affectedAreaRoutes } from '@/features/affected-area/routes'
+import { reliefRequestRoutes } from '@/features/relief-requests/routes'
 import { situationRoutes } from '@/features/situation/routes'
 import { sosRoutes } from '@/features/sos/routes'
 import { i18n } from '@/lib/i18n/i18n'
@@ -95,6 +96,7 @@ export const routes: RouteObject[] = [
             element: <HomePage />,
           },
           ...affectedAreaRoutes,
+          ...reliefRequestRoutes,
           ...situationRoutes,
           ...sosRoutes,
           {

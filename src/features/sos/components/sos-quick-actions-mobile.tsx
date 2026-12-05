@@ -24,6 +24,7 @@ export function SosQuickActionsMobile() {
           title={t('home.action.requestRelief.title')}
           description={t('home.action.requestRelief.description')}
           tone="info"
+          to={buildLocalizedPath(language, '/relief-requests/new')}
         />
       </div>
 
