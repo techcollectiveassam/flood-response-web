@@ -83,12 +83,27 @@ describe('buildCreateReliefRequestPayload', () => {
     ).toMatchObject({ urgency: expected })
   })
 
-  it('normalizes localized digits and separators in the mobile number', () => {
+  it('normalizes localized digits and separators in the mobile number and people count', () => {
     expect(
       buildCreateReliefRequestPayload(
-        createDraft({ mobileNumber: '+৯১ ৯৮৭৬৫ ৪৩২১০' }),
+        createDraft({ mobileNumber: '৯৮৭৬৫ ৪৩২১০', beneficiaries: '৪' }),
       ),
-    ).toMatchObject({ contact_mobile: '919876543210' })
+    ).toMatchObject({ contact_mobile: '9876543210', people_count: 4 })
+  })
+
+  it('rejects a mobile number with a country code prefix', () => {
+    expect(() =>
+      buildCreateReliefRequestPayload(
+        createDraft({ mobileNumber: '+919876543210' }),
+      ),
+    ).toThrow(
+      expect.objectContaining({
+        code: API_ERROR_CODES.VALIDATION,
+        fieldErrors: expect.arrayContaining([
+          expect.objectContaining({ field: 'contact_mobile' }),
+        ]),
+      }),
+    )
   })
 
   it('allows a location without a mobile number', () => {

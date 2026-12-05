@@ -225,7 +225,7 @@ export function DeliveryPointCard({
                   ? `${mobileHintId} ${mobileErrorId}`
                   : mobileHintId
               }
-              className="h-12 w-full rounded-xl border border-border bg-background px-3 text-sm text-foreground placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50 aria-invalid:border-destructive"
+              className="h-12 w-full rounded-xl border border-border bg-background px-3 text-sm text-foreground placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50 aria-invalid:border-destructive disabled:cursor-not-allowed disabled:opacity-60"
             />
 
             <p
@@ -242,7 +242,6 @@ export function DeliveryPointCard({
             {contactErrorKey && (
               <p
                 id={mobileErrorId}
-                role="alert"
                 className="text-xs font-semibold text-destructive"
               >
                 {t(contactErrorKey)}

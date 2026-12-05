@@ -1,4 +1,5 @@
 import type { TranslationKey } from '@/lib/i18n/catalog'
+import { normalizeDigits } from '@/lib/normalize-digits'
 import type { ReliefRequestDraft } from '../types/relief-request-draft'
 import { validateContact } from './validate-contact'
 
@@ -23,7 +24,7 @@ export function validateReliefRequestDraft(
     errors.itemDescription = 'reliefRequest.error.itemRequired'
   }
 
-  const beneficiaries = draft.beneficiaries.trim()
+  const beneficiaries = normalizeDigits(draft.beneficiaries).trim()
 
   if (!beneficiaries) {
     errors.beneficiaries = 'reliefRequest.error.beneficiariesRequired'

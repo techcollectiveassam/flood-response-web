@@ -33,8 +33,8 @@ const reliefUrgencyMap = {
   moderate: 'low',
 } as const satisfies Record<ReliefUrgency, ReliefRequestUrgency>
 
-// The UI accepts 10-digit numbers or the same number prefixed with +91.
-const mobileSchema = z.string().regex(/^(?:\d{10}|91\d{10})$/)
+// The UI accepts 10-digit numbers without a country code prefix.
+const mobileSchema = z.string().regex(/^\d{10}$/)
 
 export const createReliefRequestPayloadSchema = z
   .object({
@@ -103,7 +103,8 @@ export function buildCreateReliefRequestPayload(
   }
 
   const mobileNumber = normalizeDigits(draft.mobileNumber).replace(/\D/g, '')
-  const peopleCount = Number(draft.beneficiaries)
+  const beneficiaries = normalizeDigits(draft.beneficiaries).trim()
+  const peopleCount = beneficiaries ? Number(beneficiaries) : Number.NaN
 
   try {
     return createReliefRequestPayloadSchema.parse({

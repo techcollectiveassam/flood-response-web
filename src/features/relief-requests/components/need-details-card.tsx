@@ -100,7 +100,7 @@ export function NeedDetailsCard({ errors }: NeedDetailsCardProps) {
               aria-describedby={
                 errors.itemDescription ? itemErrorId : undefined
               }
-              className="h-12 w-full rounded-xl border border-border bg-background px-3 pr-12 text-sm text-foreground placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50 aria-invalid:border-destructive"
+              className="h-12 w-full rounded-xl border border-border bg-background px-3 pr-12 text-sm text-foreground placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50 aria-invalid:border-destructive disabled:cursor-not-allowed disabled:opacity-60"
             />
 
             <button
@@ -117,7 +117,6 @@ export function NeedDetailsCard({ errors }: NeedDetailsCardProps) {
           {errors.itemDescription && (
             <p
               id={itemErrorId}
-              role="alert"
               className="mt-1 text-xs font-semibold text-destructive"
             >
               {t(errors.itemDescription)}
@@ -151,13 +150,12 @@ export function NeedDetailsCard({ errors }: NeedDetailsCardProps) {
             aria-describedby={
               errors.beneficiaries ? beneficiariesErrorId : undefined
             }
-            className="mt-1 h-12 w-full rounded-xl border border-border bg-background px-3 text-sm text-foreground placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50 aria-invalid:border-destructive"
+            className="mt-1 h-12 w-full rounded-xl border border-border bg-background px-3 text-sm text-foreground placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50 aria-invalid:border-destructive disabled:cursor-not-allowed disabled:opacity-60"
           />
 
           {errors.beneficiaries && (
             <p
               id={beneficiariesErrorId}
-              role="alert"
               className="mt-1 text-xs font-semibold text-destructive"
             >
               {t(errors.beneficiaries)}
@@ -189,7 +187,7 @@ export function NeedDetailsCard({ errors }: NeedDetailsCardProps) {
               aria-invalid={errors.urgency ? true : undefined}
               aria-describedby={errors.urgency ? urgencyErrorId : undefined}
               className={cn(
-                'h-12 w-full appearance-none rounded-xl border px-3 pr-10 text-sm font-semibold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50 aria-invalid:border-destructive',
+                'h-12 w-full appearance-none rounded-xl border px-3 pr-10 text-sm font-semibold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50 aria-invalid:border-destructive disabled:cursor-not-allowed disabled:opacity-60',
                 draft.urgency
                   ? urgencyToneClassNames[draft.urgency]
                   : 'border-border bg-background text-muted-foreground',
@@ -214,7 +212,6 @@ export function NeedDetailsCard({ errors }: NeedDetailsCardProps) {
           {errors.urgency && (
             <p
               id={urgencyErrorId}
-              role="alert"
               className="mt-1 text-xs font-semibold text-destructive"
             >
               {t(errors.urgency)}

@@ -296,20 +296,20 @@ describe('RequestReliefPage', () => {
     expect(mobile).toHaveAttribute('autocomplete', 'tel')
     expect(mobile).toHaveAttribute('aria-describedby', hint.id)
 
-    await userEvent.type(mobile, '+৯১ ৯৮৭৬৫ ৪৩২১০')
+    await userEvent.type(mobile, '৯৮৭৬৫ ৪৩২১০')
 
-    expect(mobile).toHaveValue('+919876543210')
+    expect(mobile).toHaveValue('9876543210')
   })
 
-  it('retains a complete pasted mobile number with separators and +91', async () => {
+  it('retains a complete pasted 10-digit mobile number with separators', async () => {
     renderPage()
 
     const mobile = screen.getByRole('textbox', { name: 'Mobile number' })
 
     await userEvent.click(mobile)
-    await userEvent.paste('+91 98765 43210')
+    await userEvent.paste('98765-43210')
 
-    expect(mobile).toHaveValue('+919876543210')
+    expect(mobile).toHaveValue('9876543210')
   })
 
   it('captures a delivery point with device GPS', async () => {
@@ -640,31 +640,114 @@ describe('RequestReliefPage', () => {
     )
 
     expect(
-      screen.getByText(
-        'Enter a valid 10-digit mobile number, optionally with +91.',
-      ),
+      screen.getByText('Enter a valid 10-digit mobile number.'),
     ).toBeInTheDocument()
     expect(requestCount).toBe(0)
   })
 
-  it('resets the form after submitting another request', async () => {
-    stubSuccessfulSubmission()
+  it('focuses the first invalid field when earlier fields are valid', async () => {
+    renderPage()
+
+    await userEvent.click(screen.getByRole('radio', { name: /^Food/ }))
+    await userEvent.click(
+      screen.getByRole('button', { name: 'Submit request' }),
+    )
+
+    await waitFor(() => {
+      expect(
+        screen.getByRole('textbox', { name: 'Specific item / description' }),
+      ).toHaveFocus()
+    })
+  })
+
+  it('clears a previous API error when a subsequent submit fails client validation', async () => {
+    server.use(
+      http.post('*/api/v1/relief-requests', () =>
+        HttpResponse.json(
+          {
+            error: {
+              code: 'internal_error',
+              message: 'internal server error',
+            },
+          },
+          { status: 500 },
+        ),
+      ),
+    )
 
     renderPage()
     await fillValidDraft()
     await userEvent.click(
       screen.getByRole('button', { name: 'Submit request' }),
     )
+
+    expect(await screen.findByRole('alert')).toHaveTextContent(
+      'The server encountered an error. Please try again later.',
+    )
+
+    await userEvent.clear(
+      screen.getByRole('textbox', { name: 'Specific item / description' }),
+    )
+    await userEvent.click(
+      screen.getByRole('button', { name: 'Submit request' }),
+    )
+
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument()
+    expect(screen.getByText('Describe the items needed.')).toBeInTheDocument()
+  })
+
+  it('locks controls while submitting and after submission until reset', async () => {
+    let resolveResponse!: (value: Response) => void
+
+    server.use(
+      http.post(
+        '*/api/v1/relief-requests',
+        () =>
+          new Promise<Response>((resolve) => {
+            resolveResponse = resolve
+          }),
+      ),
+    )
+
+    renderPage()
+    await fillValidDraft()
+
+    await userEvent.click(
+      screen.getByRole('button', { name: 'Submit request' }),
+    )
+
+    const submittingButton = screen.getByRole('button', {
+      name: 'Submitting request…',
+    })
+    expect(submittingButton).toBeDisabled()
+    expect(submittingButton).toHaveAttribute('aria-busy', 'true')
+    expect(
+      screen.getByRole('textbox', { name: 'Specific item / description' }),
+    ).toBeDisabled()
+
+    resolveResponse(
+      HttpResponse.json(createdReliefRequestResponse, { status: 201 }),
+    )
+
     await screen.findByRole('status')
+    expect(screen.getByRole('radio', { name: /^Food/ })).toBeDisabled()
+    expect(
+      screen.getByRole('textbox', { name: 'Specific item / description' }),
+    ).toBeDisabled()
+    expect(
+      screen.getByRole('textbox', { name: 'Mobile number' }),
+    ).toBeDisabled()
 
     await userEvent.click(
       screen.getByRole('button', { name: 'Submit another request' }),
     )
 
     expect(screen.queryByRole('status')).not.toBeInTheDocument()
+    expect(screen.getByRole('radio', { name: /^Food/ })).toBeEnabled()
+    expect(screen.getByRole('radio', { name: /^Food/ })).not.toBeChecked()
     expect(
-      screen.getByRole('radio', { name: /^Food/ }),
-    ).not.toBeChecked()
+      screen.getByRole('textbox', { name: 'Specific item / description' }),
+    ).toBeEnabled()
     expect(
       screen.getByRole('textbox', { name: 'Specific item / description' }),
     ).toHaveValue('')

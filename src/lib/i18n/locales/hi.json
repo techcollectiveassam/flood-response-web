@@ -343,7 +343,7 @@
   "reliefRequest.fulfillment.step3": "एसएमएस / स्थानीय प्रसारण के माध्यम से स्थिति ट्रैक करें",
   "reliefRequest.fulfillment.tip": "यदि सड़क बाढ़ से डूबी है और डिलीवरी के लिए छोटी नावों की आवश्यकता है तो उल्लेख करें।",
   "reliefRequest.error.contactRequired": "मोबाइल नंबर दर्ज करें या डिलीवरी स्थान दर्ज करें।",
-  "reliefRequest.error.mobileInvalid": "वैध 10 अंकों का मोबाइल नंबर दर्ज करें, वैकल्पिक रूप से +91 के साथ।",
+  "reliefRequest.error.mobileInvalid": "वैध 10 अंकों का मोबाइल नंबर दर्ज करें।",
   "reliefRequest.error.categoryUnavailable": "यह आवश्यकता श्रेणी अभी उपलब्ध नहीं है। कोई दूसरी श्रेणी चुनें।",
   "reliefRequest.error.categoryRequired": "आवश्यकता श्रेणी चुनें।",
   "reliefRequest.error.itemRequired": "आवश्यक सामग्री का विवरण दर्ज करें।",

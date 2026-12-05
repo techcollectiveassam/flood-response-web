@@ -56,6 +56,12 @@ describe('validateReliefRequestDraft', () => {
     },
   )
 
+  it('normalizes localized digits in the people count', () => {
+    expect(
+      validateReliefRequestDraft(createDraft({ beneficiaries: '৪' })),
+    ).toEqual({})
+  })
+
   it('requires an urgency level', () => {
     expect(
       validateReliefRequestDraft(createDraft({ urgency: null })),

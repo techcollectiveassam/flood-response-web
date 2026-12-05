@@ -118,7 +118,6 @@ export function NeedCategoryGrid({ errorKey }: NeedCategoryGridProps) {
       {errorKey && (
         <p
           id={errorId}
-          role="alert"
           className="text-xs font-semibold text-destructive"
         >
           {t(errorKey)}

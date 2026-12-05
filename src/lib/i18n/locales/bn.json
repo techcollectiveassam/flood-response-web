@@ -343,7 +343,7 @@
   "reliefRequest.fulfillment.step3": "এসএমএস / স্থানীয় সম্প্রচারের মাধ্যমে অবস্থা ট্র্যাক করুন",
   "reliefRequest.fulfillment.tip": "রাস্তা বন্যায় ডুবে থাকলে এবং ডেলিভারির জন্য ছোট নৌকা প্রয়োজন হলে উল্লেখ করুন।",
   "reliefRequest.error.contactRequired": "মোবাইল নম্বর দিন বা ডেলিভারি পয়েন্ট নথিভুক্ত করুন।",
-  "reliefRequest.error.mobileInvalid": "একটি বৈধ ১০-সংখ্যার মোবাইল নম্বর দিন, ঐচ্ছিকভাবে +91 সহ।",
+  "reliefRequest.error.mobileInvalid": "একটি বৈধ ১০-সংখ্যার মোবাইল নম্বর দিন।",
   "reliefRequest.error.categoryUnavailable": "এই প্রয়োজন শ্রেণিটি এখন উপলব্ধ নয়। অন্য একটি শ্রেণি বেছে নিন।",
   "reliefRequest.error.categoryRequired": "প্রয়োজন বিভাগ নির্বাচন করুন।",
   "reliefRequest.error.itemRequired": "প্রয়োজনীয় সামগ্রীর বিবরণ দিন।",

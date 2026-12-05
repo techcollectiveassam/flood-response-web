@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import type { FormEvent } from 'react'
 import { getApiErrorKey } from '@/lib/api-error'
 import { useCreateReliefRequest } from '../api/create-relief-request'
@@ -17,12 +17,27 @@ function RequestReliefForm() {
   const { mutate, isPending, error, data, reset } = useCreateReliefRequest()
   const [hasAttemptedSubmit, setHasAttemptedSubmit] = useState(false)
   const formRef = useRef<HTMLFormElement>(null)
+  const focusFrameRef = useRef<number | null>(null)
 
   const errors = hasAttemptedSubmit ? validateReliefRequestDraft(draft) : {}
   const errorKey = error ? getApiErrorKey(error) : null
+  const isLocked = isPending || Boolean(data)
+
+  useEffect(() => {
+    return () => {
+      if (focusFrameRef.current !== null) {
+        cancelAnimationFrame(focusFrameRef.current)
+      }
+    }
+  }, [])
 
   function focusFirstInvalidField() {
-    requestAnimationFrame(() => {
+    if (focusFrameRef.current !== null) {
+      cancelAnimationFrame(focusFrameRef.current)
+    }
+
+    focusFrameRef.current = requestAnimationFrame(() => {
+      focusFrameRef.current = null
       formRef.current
         ?.querySelector<HTMLElement>(
           'input[aria-invalid="true"], select[aria-invalid="true"]',
@@ -33,6 +48,11 @@ function RequestReliefForm() {
 
   function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
+
+    if (isLocked) {
+      return
+    }
+
     setHasAttemptedSubmit(true)
 
     const nextErrors = validateReliefRequestDraft(draft)
@@ -60,9 +80,14 @@ function RequestReliefForm() {
       className="flex flex-col gap-5"
     >
       <RequestReliefIntro />
-      <NeedCategoryGrid errorKey={errors.category} />
-      <NeedDetailsCard errors={errors} />
-      <DeliveryPointCard contactErrorKey={errors.contact} />
+      <fieldset
+        disabled={isLocked}
+        className="flex min-w-0 flex-col gap-5 border-0 p-0"
+      >
+        <NeedCategoryGrid errorKey={errors.category} />
+        <NeedDetailsCard errors={errors} />
+        <DeliveryPointCard contactErrorKey={errors.contact} />
+      </fieldset>
       <FulfillmentCard />
       <ReliefRequestActions
         isSubmitting={isPending}
