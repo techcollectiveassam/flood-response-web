@@ -319,7 +319,8 @@
     "reliefRequest.location.gpsUnavailable",
     "reliefRequest.location.gpsUnsupported",
     "reliefRequest.error.contactRequired",
-    "reliefRequest.error.mobileInvalid"
+    "reliefRequest.error.mobileInvalid",
+    "reliefRequest.error.categoryUnavailable"
   ],
   "hi": [
     "desktopHeader.volunteer",
@@ -641,7 +642,8 @@
     "reliefRequest.location.gpsUnavailable",
     "reliefRequest.location.gpsUnsupported",
     "reliefRequest.error.contactRequired",
-    "reliefRequest.error.mobileInvalid"
+    "reliefRequest.error.mobileInvalid",
+    "reliefRequest.error.categoryUnavailable"
   ],
   "bn": [
     "desktopHeader.volunteer",
@@ -963,6 +965,7 @@
     "reliefRequest.location.gpsUnavailable",
     "reliefRequest.location.gpsUnsupported",
     "reliefRequest.error.contactRequired",
-    "reliefRequest.error.mobileInvalid"
+    "reliefRequest.error.mobileInvalid",
+    "reliefRequest.error.categoryUnavailable"
   ]
 }

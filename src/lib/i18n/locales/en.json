@@ -343,5 +343,6 @@
   "reliefRequest.fulfillment.step3": "Track status via SMS / local broadcast",
   "reliefRequest.fulfillment.tip": "Mention if road is flooded and small boats are needed for delivery.",
   "reliefRequest.error.contactRequired": "Add a mobile number or capture a delivery point.",
-  "reliefRequest.error.mobileInvalid": "Enter a valid 10-digit mobile number, optionally with +91."
+  "reliefRequest.error.mobileInvalid": "Enter a valid 10-digit mobile number, optionally with +91.",
+  "reliefRequest.error.categoryUnavailable": "This need category is not available right now. Choose another category."
 }
