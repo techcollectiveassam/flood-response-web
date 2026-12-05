@@ -13,8 +13,10 @@ import { resolveLanguage } from '@/lib/i18n/config'
 import type { LanguageCode } from '@/lib/i18n/config'
 import { formatNumber } from '@/lib/i18n/formatters'
 import { useReliefRequestDraft } from '../contexts/relief-request-draft-context'
-import { useGeolocationCapture } from '../hooks/use-geolocation-capture'
-import type { GeolocationErrorCode } from '../hooks/use-geolocation-capture'
+import type {
+  GeolocationCapture,
+  GeolocationErrorCode,
+} from '../hooks/use-geolocation-capture'
 import type { ReliefDeliveryPoint } from '../types/relief-request-draft'
 import { normalizeMobileNumber } from '../utils/validate-contact'
 import { ReliefMapPreview } from './relief-map-preview'
@@ -50,15 +52,17 @@ function formatCoordinates(
 
 type DeliveryPointCardProps = {
   contactErrorKey?: TranslationKey | null
+  geolocation: GeolocationCapture
 }
 
 export function DeliveryPointCard({
   contactErrorKey,
+  geolocation,
 }: DeliveryPointCardProps) {
   const { t, i18n } = useTranslation()
   const language = resolveLanguage(i18n.resolvedLanguage ?? i18n.language)
   const { draft, updateDraft } = useReliefRequestDraft()
-  const { isLocating, error, capture, clearError } = useGeolocationCapture()
+  const { isLocating, error, capture, cancel, clearError } = geolocation
   const headingId = useId()
   const mobileId = useId()
   const mobileHintId = useId()
@@ -73,8 +77,9 @@ export function DeliveryPointCard({
   }
 
   function handleRemove() {
-    updateDraft({ deliveryPoint: null })
+    cancel()
     clearError()
+    updateDraft({ deliveryPoint: null })
   }
 
   return (

@@ -3,6 +3,7 @@ import { http, HttpResponse } from 'msw'
 import { MemoryRouter } from 'react-router'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import {
+  act,
   renderWithProviders,
   screen,
   waitFor,
@@ -616,6 +617,206 @@ describe('RequestReliefPage', () => {
     expect(await screen.findByRole('alert')).toHaveTextContent(
       'This need category is not available right now. Choose another category.',
     )
+  })
+
+  it('clears the category error when selecting another category and allows resubmitting', async () => {
+    let submittedCategory: string | undefined
+
+    server.use(
+      http.post('*/api/v1/relief-requests', async ({ request }) => {
+        const body = (await request.json()) as { category_code: string }
+        submittedCategory = body.category_code
+
+        if (body.category_code === 'food') {
+          return HttpResponse.json(
+            {
+              error: {
+                code: 'relief_request_category_not_found',
+                message: 'relief request category not found',
+              },
+            },
+            { status: 404 },
+          )
+        }
+
+        return HttpResponse.json(
+          {
+            data: {
+              ...createdReliefRequestResponse.data,
+              category: { code: 'water', name: 'Water' },
+            },
+          },
+          { status: 201 },
+        )
+      }),
+    )
+
+    renderPage()
+    await fillValidDraft()
+    await userEvent.click(
+      screen.getByRole('button', { name: 'Submit request' }),
+    )
+
+    expect(await screen.findByRole('alert')).toHaveTextContent(
+      'This need category is not available right now. Choose another category.',
+    )
+
+    // Editing another field preserves the category-unavailable warning.
+    await userEvent.type(
+      screen.getByRole('textbox', { name: 'Specific item / description' }),
+      ' and water',
+    )
+    expect(screen.getByRole('alert')).toHaveTextContent(
+      'This need category is not available right now. Choose another category.',
+    )
+
+    await userEvent.click(screen.getByRole('radio', { name: /^Water/ }))
+
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument()
+
+    await userEvent.click(
+      screen.getByRole('button', { name: 'Submit request' }),
+    )
+
+    expect(await screen.findByRole('status')).toHaveTextContent(
+      'Request submitted',
+    )
+    expect(submittedCategory).toBe('water')
+  })
+
+  it('clears a settled server error when editing the draft', async () => {
+    server.use(
+      http.post('*/api/v1/relief-requests', () =>
+        HttpResponse.json(
+          {
+            error: {
+              code: 'internal_error',
+              message: 'internal server error',
+            },
+          },
+          { status: 500 },
+        ),
+      ),
+    )
+
+    renderPage()
+    await fillValidDraft()
+    await userEvent.click(
+      screen.getByRole('button', { name: 'Submit request' }),
+    )
+
+    expect(await screen.findByRole('alert')).toHaveTextContent(
+      'The server encountered an error. Please try again later.',
+    )
+
+    await userEvent.type(
+      screen.getByRole('textbox', { name: 'Specific item / description' }),
+      ' 2kg',
+    )
+
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument()
+  })
+
+  it('invalidates an in-flight GPS callback when submitting', async () => {
+    let resolveGeolocation!: PositionCallback
+    let resolveResponse!: (value: Response) => void
+
+    stubGeolocation((success) => {
+      resolveGeolocation = success
+    })
+
+    server.use(
+      http.post(
+        '*/api/v1/relief-requests',
+        () =>
+          new Promise<Response>((resolve) => {
+            resolveResponse = resolve
+          }),
+      ),
+    )
+
+    renderPage()
+    await fillValidDraft()
+
+    await userEvent.click(
+      screen.getByRole('button', { name: 'Use my current location' }),
+    )
+    await userEvent.click(
+      screen.getByRole('button', { name: 'Submit request' }),
+    )
+
+    expect(
+      screen.getByRole('button', { name: 'Submitting request…' }),
+    ).toBeDisabled()
+
+    act(() => {
+      resolveGeolocation({
+        coords: {
+          latitude: 26.7509,
+          longitude: 94.2037,
+          accuracy: 8,
+        },
+      } as GeolocationPosition)
+    })
+
+    expect(
+      screen.queryByText('Delivery point captured'),
+    ).not.toBeInTheDocument()
+    expect(
+      screen.getByText('Delivery point not captured yet'),
+    ).toBeInTheDocument()
+
+    resolveResponse(
+      HttpResponse.json(createdReliefRequestResponse, { status: 201 }),
+    )
+
+    expect(await screen.findByRole('status')).toHaveTextContent(
+      'Request submitted',
+    )
+    expect(
+      screen.queryByText('Delivery point captured'),
+    ).not.toBeInTheDocument()
+  })
+
+  it('ignores an outstanding GPS callback after resetting for another request', async () => {
+    let resolveGeolocation!: PositionCallback
+
+    stubGeolocation((success) => {
+      resolveGeolocation = success
+    })
+    stubSuccessfulSubmission()
+
+    renderPage()
+    await fillValidDraft()
+
+    await userEvent.click(
+      screen.getByRole('button', { name: 'Use my current location' }),
+    )
+    await userEvent.click(
+      screen.getByRole('button', { name: 'Submit request' }),
+    )
+    await screen.findByRole('status')
+
+    await userEvent.click(
+      screen.getByRole('button', { name: 'Submit another request' }),
+    )
+
+    act(() => {
+      resolveGeolocation({
+        coords: {
+          latitude: 26.7509,
+          longitude: 94.2037,
+          accuracy: 8,
+        },
+      } as GeolocationPosition)
+    })
+
+    expect(
+      screen.queryByText('Delivery point captured'),
+    ).not.toBeInTheDocument()
+    expect(
+      screen.getByText('Delivery point not captured yet'),
+    ).toBeInTheDocument()
   })
 
   it('rejects an incomplete mobile number before submitting', async () => {

@@ -10,18 +10,39 @@ import { ReliefRequestActions } from '../components/relief-request-actions'
 import { RequestReliefIntro } from '../components/request-relief-intro'
 import { ReliefRequestDraftProvider } from '../contexts/relief-request-draft-provider'
 import { useReliefRequestDraft } from '../contexts/relief-request-draft-context'
+import { useGeolocationCapture } from '../hooks/use-geolocation-capture'
 import { validateReliefRequestDraft } from '../utils/validate-relief-request'
 
 function RequestReliefForm() {
   const { draft, resetDraft } = useReliefRequestDraft()
   const { mutate, isPending, error, data, reset } = useCreateReliefRequest()
+  const geolocation = useGeolocationCapture()
   const [hasAttemptedSubmit, setHasAttemptedSubmit] = useState(false)
   const formRef = useRef<HTMLFormElement>(null)
   const focusFrameRef = useRef<number | null>(null)
+  const prevDraftRef = useRef(draft)
 
   const errors = hasAttemptedSubmit ? validateReliefRequestDraft(draft) : {}
   const errorKey = error ? getApiErrorKey(error) : null
   const isLocked = isPending || Boolean(data)
+
+  useEffect(() => {
+    const prevDraft = prevDraftRef.current
+    prevDraftRef.current = draft
+
+    if (prevDraft === draft || isPending || !error) {
+      return
+    }
+
+    if (errorKey === 'reliefRequest.error.categoryUnavailable') {
+      if (prevDraft.category !== draft.category) {
+        reset()
+      }
+      return
+    }
+
+    reset()
+  }, [draft, error, errorKey, isPending, reset])
 
   useEffect(() => {
     return () => {
@@ -63,10 +84,13 @@ function RequestReliefForm() {
       return
     }
 
+    geolocation.cancel()
     mutate(draft)
   }
 
   function handleReset() {
+    geolocation.cancel()
+    geolocation.clearError()
     reset()
     resetDraft()
     setHasAttemptedSubmit(false)
@@ -86,7 +110,10 @@ function RequestReliefForm() {
       >
         <NeedCategoryGrid errorKey={errors.category} />
         <NeedDetailsCard errors={errors} />
-        <DeliveryPointCard contactErrorKey={errors.contact} />
+        <DeliveryPointCard
+          contactErrorKey={errors.contact}
+          geolocation={geolocation}
+        />
       </fieldset>
       <FulfillmentCard />
       <ReliefRequestActions
