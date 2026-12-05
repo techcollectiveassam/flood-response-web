@@ -44,7 +44,7 @@ describe('SosQuickActions', () => {
 
     expect(
       screen.getByRole('link', { name: /Request relief/i }),
-    ).toHaveAttribute('href', '#')
+    ).toHaveAttribute('href', '/en/relief-requests/new')
     expect(screen.getByText('Food, water, or medicine')).toBeInTheDocument()
 
     expectSosTrigger()
@@ -65,7 +65,7 @@ describe('SosQuickActions', () => {
 
     expect(
       screen.getByRole('link', { name: /Request relief supplies/i }),
-    ).toHaveAttribute('href', '#')
+    ).toHaveAttribute('href', '/en/relief-requests/new')
     expect(screen.getByText('Priority Triage')).toBeInTheDocument()
     expect(
       screen.getByText(

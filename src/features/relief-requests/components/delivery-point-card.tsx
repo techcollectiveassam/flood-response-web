@@ -106,7 +106,10 @@ export function DeliveryPointCard() {
                   {deliveryPoint.accuracy !== null && (
                     <p className="mt-0.5 text-[11px] leading-snug text-muted-foreground">
                       {t('reliefRequest.location.accuracy', {
-                        meters: Math.round(deliveryPoint.accuracy),
+                        meters: formatNumber(
+                          Math.round(deliveryPoint.accuracy),
+                          language,
+                        ),
                       })}
                     </p>
                   )}
@@ -201,6 +204,7 @@ export function DeliveryPointCard() {
               inputMode="tel"
               autoComplete="tel"
               maxLength={10}
+              required={!deliveryPoint}
               value={draft.mobileNumber}
               onChange={(event) =>
                 updateDraft({
