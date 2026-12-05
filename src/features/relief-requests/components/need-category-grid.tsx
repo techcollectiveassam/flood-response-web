@@ -88,6 +88,7 @@ export function NeedCategoryGrid() {
       </div>
 
       <fieldset
+        role="radiogroup"
         aria-labelledby={headingId}
         aria-describedby={hintId}
         aria-required="true"

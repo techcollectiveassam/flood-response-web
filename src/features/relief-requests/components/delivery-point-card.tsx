@@ -9,6 +9,9 @@ import {
 import { useId } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { TranslationKey } from '@/lib/i18n/catalog'
+import { resolveLanguage } from '@/lib/i18n/config'
+import type { LanguageCode } from '@/lib/i18n/config'
+import { formatNumber } from '@/lib/i18n/formatters'
 import { useReliefRequestDraft } from '../contexts/relief-request-draft-context'
 import { useGeolocationCapture } from '../hooks/use-geolocation-capture'
 import type { GeolocationErrorCode } from '../hooks/use-geolocation-capture'
@@ -27,13 +30,27 @@ function formatCoordinate(
   value: number,
   positiveSuffix: string,
   negativeSuffix: string,
+  language: LanguageCode,
 ): string {
   const suffix = value >= 0 ? positiveSuffix : negativeSuffix
-  return `${Math.abs(value).toFixed(4)}° ${suffix}`
+  const formatted = formatNumber(Math.abs(value), language, {
+    minimumFractionDigits: 4,
+    maximumFractionDigits: 4,
+  })
+
+  return `${formatted}° ${suffix}`
+}
+
+function formatCoordinates(
+  point: ReliefDeliveryPoint,
+  language: LanguageCode,
+): string {
+  return `${formatCoordinate(point.latitude, 'N', 'S', language)}, ${formatCoordinate(point.longitude, 'E', 'W', language)}`
 }
 
 export function DeliveryPointCard() {
-  const { t } = useTranslation()
+  const { t, i18n } = useTranslation()
+  const language = resolveLanguage(i18n.resolvedLanguage ?? i18n.language)
   const { draft, updateDraft } = useReliefRequestDraft()
   const { isLocating, error, capture, clearError } = useGeolocationCapture()
   const headingId = useId()
@@ -84,8 +101,7 @@ export function DeliveryPointCard() {
                     {t('reliefRequest.location.capturedTitle')}
                   </p>
                   <p className="mt-0.5 font-mono text-xs leading-snug text-foreground">
-                    {formatCoordinate(deliveryPoint.latitude, 'N', 'S')},{' '}
-                    {formatCoordinate(deliveryPoint.longitude, 'E', 'W')}
+                    {formatCoordinates(deliveryPoint, language)}
                   </p>
                   {deliveryPoint.accuracy !== null && (
                     <p className="mt-0.5 text-[11px] leading-snug text-muted-foreground">
@@ -184,7 +200,7 @@ export function DeliveryPointCard() {
               type="tel"
               inputMode="tel"
               autoComplete="tel"
-              maxLength={13}
+              maxLength={10}
               value={draft.mobileNumber}
               onChange={(event) =>
                 updateDraft({

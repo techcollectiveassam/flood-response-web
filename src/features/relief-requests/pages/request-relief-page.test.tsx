@@ -87,11 +87,12 @@ describe('RequestReliefPage', () => {
   it('renders all need categories with none selected initially', () => {
     renderPage()
 
-    const categoryGroup = screen.getByRole('group', {
+    const categoryGroup = screen.getByRole('radiogroup', {
       name: '1. Need category',
     })
     const categories = within(categoryGroup).getAllByRole('radio')
 
+    expect(categoryGroup).toHaveAttribute('aria-required', 'true')
     expect(categories).toHaveLength(6)
     expect(screen.getByText('Select primary need')).toBeVisible()
 
@@ -235,6 +236,17 @@ describe('RequestReliefPage', () => {
     expect(mobile).toHaveValue('+919876543210')
   })
 
+  it('retains a complete pasted mobile number with separators and +91', async () => {
+    renderPage()
+
+    const mobile = screen.getByRole('textbox', { name: 'Mobile number' })
+
+    await userEvent.click(mobile)
+    await userEvent.paste('+91 98765 43210')
+
+    expect(mobile).toHaveValue('+919876543210')
+  })
+
   it('captures a delivery point with device GPS', async () => {
     stubSuccessfulGeolocation()
     renderPage()
@@ -268,6 +280,22 @@ describe('RequestReliefPage', () => {
       within(deliveryPoint).getByText(
         'Optional when a delivery point is captured. Used only to coordinate delivery.',
       ),
+    ).toBeVisible()
+  })
+
+  it('localizes captured coordinate numerals', async () => {
+    await i18n.changeLanguage('bn')
+    stubSuccessfulGeolocation()
+    renderPage()
+
+    await userEvent.click(
+      screen.getByRole('button', {
+        name: 'আমার বর্তমান অবস্থান ব্যবহার করুন',
+      }),
+    )
+
+    expect(
+      screen.getByText('২৬.৭৫০৯° N, ৯৪.২০৩৭° E'),
     ).toBeVisible()
   })
 
