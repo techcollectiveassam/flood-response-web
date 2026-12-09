@@ -51,8 +51,17 @@ describe('SosConfirmation', () => {
     expect(screen.getByText(locationSos.tracking_id)).toBeInTheDocument()
     expect(screen.getByRole('link', { name: 'Done' })).toHaveAttribute(
       'href',
-      '/en/sos',
+      '/en/sos/new',
     )
+  })
+
+  it('clears the sent state when Done is used on the SOS page', () => {
+    const onReset = vi.fn()
+    renderConfirmation(locationSos, onReset)
+
+    fireEvent.click(screen.getByRole('link', { name: 'Done' }))
+
+    expect(onReset).toHaveBeenCalledTimes(1)
   })
 
   it('uses the mobile message when no location was sent', () => {
