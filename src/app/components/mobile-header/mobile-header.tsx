@@ -1,10 +1,9 @@
-import { House, Menu } from 'lucide-react'
+import { House, Menu, UserPlus } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router'
-import { Button, buttonVariants } from '@/components/ui/button'
+import { Button } from '@/components/ui/button'
 import { useLanguage } from '@/hooks/use-language'
 import { buildLocalizedPath } from '@/lib/i18n/locale-segment'
-import { cn } from '@/lib/utils'
 
 type MobileHeaderProps = {
   onMenuClick: () => void
@@ -39,24 +38,17 @@ export function MobileHeader({ onMenuClick, isMenuOpen = false }: MobileHeaderPr
           <span className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-primary text-primary-foreground">
             <House className="size-4" aria-hidden="true" />
           </span>
-          <div className="min-w-0">
-            <p className="truncate text-sm font-semibold leading-tight">
-              {t('header.brand')}
-            </p>
-            <p className="truncate text-[10px] font-medium uppercase tracking-[0.12em] text-muted-foreground">
-              {t('mobileHeader.subtitle')}
-            </p>
-          </div>
+          <p className="min-w-0 truncate text-sm font-semibold leading-tight">
+            {t('header.brand')}
+          </p>
         </Link>
 
         <a
           href="#"
-          className={cn(
-            buttonVariants({ size: 'sm' }),
-            'ml-auto min-h-11 px-4 text-xs font-semibold uppercase tracking-[0.08em]',
-          )}
+          className="ml-auto inline-flex min-h-10 shrink-0 items-center gap-1.5 rounded-lg bg-success-soft px-2.5 text-xs font-medium text-success-text transition-colors hover:bg-success/15 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50"
         >
-          {t('header.report')}
+          <UserPlus className="size-3.5 shrink-0" aria-hidden="true" />
+          {t('desktopHeader.volunteer')}
         </a>
       </div>
     </header>

@@ -90,8 +90,12 @@ describe('MobileAppShell', () => {
     const router = renderShell('/en')
 
     expect(
-      screen.getByRole('link', { name: /Flood Watch.*Assam Floods 2026/i }),
+      screen.getByRole('link', { name: 'Flood Watch' }),
     ).toHaveAttribute('href', '/en')
+
+    expect(
+      screen.getByRole('link', { name: 'Volunteer' }),
+    ).toHaveAttribute('href', '#')
 
     await userEvent.click(
       screen.getByRole('button', { name: 'Open navigation menu' }),
