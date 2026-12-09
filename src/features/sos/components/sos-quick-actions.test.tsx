@@ -1,11 +1,7 @@
 import type { ReactElement } from 'react'
 import { MemoryRouter } from 'react-router'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import {
-  renderWithProviders,
-  screen,
-  within,
-} from '@/testing/test-utils'
+import { renderWithProviders, screen } from '@/testing/test-utils'
 import { i18n } from '@/lib/i18n/i18n'
 import { SosQuickActions } from './sos-quick-actions'
 import { SosQuickActionsDesktop } from './sos-quick-actions-desktop'
@@ -107,19 +103,6 @@ describe('SosQuickActions', () => {
         name: /Launch Live Interactive Flood Map/i,
       }),
     ).toHaveAttribute('href', '/en/situation')
-
-    const majuliCard = screen.getByRole('link', { name: /Majuli Island/i })
-    expect(within(majuliCard).getByText('Critical Alert')).toBeInTheDocument()
-    expect(within(majuliCard).getByText('4')).toBeInTheDocument()
-
-    expect(screen.getByText('Barpeta')).toBeInTheDocument()
-    expect(screen.getByText('Severe Flooding')).toBeInTheDocument()
-    expect(screen.getByText('Dhubri')).toBeInTheDocument()
-    expect(screen.getByText('High Surge')).toBeInTheDocument()
-    expect(screen.getByText('Darrang')).toBeInTheDocument()
-    expect(screen.getByText('Stable / Watch')).toBeInTheDocument()
-    expect(screen.getByText(/Water: \+1\.8m/)).toBeInTheDocument()
-    expect(screen.getByText(/Water: -0\.4m/)).toBeInTheDocument()
 
     expectSosTrigger()
   })

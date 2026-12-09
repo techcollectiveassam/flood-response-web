@@ -1,4 +1,4 @@
-import { Check, HandHeart, TriangleAlert, Zap } from 'lucide-react'
+import { Check, HandHeart, TriangleAlert } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { useLanguage } from '@/hooks/use-language'
 import type { TranslationKey } from '@/lib/i18n/catalog'
@@ -108,34 +108,6 @@ export function SosQuickActionsDesktop() {
     <div className="flex w-full flex-col gap-6">
       <section className="rounded-3xl border border-border-subtle bg-card p-8 xl:p-10">
         <header className="mx-auto max-w-3xl text-center">
-          <div className="flex flex-wrap items-center justify-center gap-2.5">
-            <span className="inline-flex items-center gap-1.5 rounded-full border border-destructive/20 bg-destructive-soft px-3 py-1 text-xs font-bold uppercase tracking-wide text-destructive">
-              <span
-                className="size-2 rounded-full bg-destructive"
-                aria-hidden="true"
-              />
-              {t('home.masthead.warning')}
-            </span>
-
-            <span className="inline-flex items-center gap-2 rounded-full border border-border bg-muted/60 px-3 py-1">
-              <span className="flex size-5 items-center justify-center rounded-full bg-destructive-soft text-destructive">
-                <Zap className="size-3" aria-hidden="true" />
-              </span>
-              <span className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
-                {t('home.masthead.rapidStatus')}
-              </span>
-              <span className="text-xs font-bold text-foreground">
-                {t('home.masthead.responseLevel')}
-              </span>
-              <span className="text-border" aria-hidden="true">
-                •
-              </span>
-              <span className="text-xs font-medium text-destructive">
-                {t('home.masthead.basinAlert')}
-              </span>
-            </span>
-          </div>
-
           <h1 className="mt-4 text-3xl font-extrabold tracking-tight text-foreground xl:text-4xl">
             {t('home.masthead.title')}
           </h1>
@@ -167,10 +139,6 @@ export function SosQuickActionsDesktop() {
             <div className="my-7">
               <SosTriggerButton variant="plain" size="hero" />
             </div>
-
-            <p className="max-w-md text-xs font-medium leading-relaxed text-muted-foreground">
-              {t('home.sos.support')}
-            </p>
 
             <ul className="flex flex-wrap items-center justify-center gap-2 pt-3 text-[11px] font-semibold text-muted-foreground">
               {trustChipKeys.map((key) => (
