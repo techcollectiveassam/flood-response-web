@@ -1,8 +1,6 @@
 import { House } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
-import { buttonVariants } from '@/components/ui/button'
 import { LanguageSwitcher } from '@/components/language-switcher'
-import { cn } from '@/lib/utils'
 import { DesktopHeaderNav } from './desktop-header-nav'
 import { desktopHeaderNavItems } from './desktop-header-nav-config'
 
@@ -21,27 +19,9 @@ export function DesktopHeader() {
           </span>
         </div>
 
-        <span className="shrink-0 rounded-md border border-border bg-background px-2.5 py-1 text-[11px] font-medium text-muted-foreground">
-          {t('desktopHeader.year')}
-        </span>
-
-        <div className="hidden items-center gap-1.5 rounded-full border border-success/25 bg-success-soft px-3 py-1.5 text-[11px] font-medium whitespace-nowrap text-success-text xl:flex">
-          <span className="size-1.5 rounded-full bg-success" aria-hidden="true" />
-          {t('desktopHeader.liveStatus')}
-        </div>
-
         <div className="ml-auto flex items-center gap-2">
           <LanguageSwitcher variant="segmented" />
           <DesktopHeaderNav items={desktopHeaderNavItems} />
-          <a
-            href="#"
-            className={cn(
-              buttonVariants(),
-              'h-10 px-4 text-xs font-semibold uppercase tracking-[0.08em]',
-            )}
-          >
-             {t('header.report')}
-          </a>
         </div>
       </div>
     </header>
