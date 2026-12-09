@@ -49,14 +49,10 @@ export function DesktopFooter() {
               {t('footer.verificationTitle')}
             </h3>
 
-            <p className="mt-4 text-xs leading-relaxed text-muted-foreground">
-              {t('footer.verificationBody')}
+            <p className="mt-4 rounded-lg border border-border bg-surface-soft px-3 py-3 text-xs leading-relaxed text-muted-foreground">
+              {t('footer.privacyNotice')}
             </p>
-
-             <p className="mt-4 rounded-lg border border-border bg-surface-soft px-3 py-3 text-xs leading-relaxed text-muted-foreground">
-               {t('footer.privacyNotice')}
-             </p>
-           </div>
+          </div>
         </div>
       </div>
 
