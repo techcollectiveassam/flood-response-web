@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next'
 import { useLanguage } from '@/hooks/use-language'
 import { buildLocalizedPath } from '@/lib/i18n/locale-segment'
 import { QuickActionCard } from './quick-action-card'
+import { SosRegionalSituationMobile } from './sos-regional-situation-mobile'
 import { SosTriggerButton } from './sos-trigger-button'
 
 export function SosQuickActionsMobile() {
@@ -29,6 +30,8 @@ export function SosQuickActionsMobile() {
       </div>
 
       <SosTriggerButton />
+
+      <SosRegionalSituationMobile />
     </div>
   )
 }

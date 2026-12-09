@@ -21,6 +21,15 @@ function expectSosTrigger() {
   expect(screen.getByText('Tap to alert')).toBeInTheDocument()
 }
 
+function expectRegionalSituationLink() {
+  expect(screen.getByText('Live telemetry')).toBeInTheDocument()
+  expect(
+    screen.getByRole('link', {
+      name: /Launch Live Interactive Flood Map/i,
+    }),
+  ).toHaveAttribute('href', '/en/situation')
+}
+
 describe('SosQuickActions', () => {
   beforeEach(async () => {
     await i18n.changeLanguage('en')
@@ -44,6 +53,7 @@ describe('SosQuickActions', () => {
     expect(screen.getByText('Food, water, or medicine')).toBeInTheDocument()
 
     expectSosTrigger()
+    expectRegionalSituationLink()
   })
 
   it('renders the desktop report, relief, and SOS actions', () => {
@@ -97,12 +107,7 @@ describe('SosQuickActions', () => {
         name: 'Regional Flood Situation',
       }),
     ).toBeInTheDocument()
-    expect(screen.getByText('Live telemetry')).toBeInTheDocument()
-    expect(
-      screen.getByRole('link', {
-        name: /Launch Live Interactive Flood Map/i,
-      }),
-    ).toHaveAttribute('href', '/en/situation')
+    expectRegionalSituationLink()
 
     expectSosTrigger()
   })
