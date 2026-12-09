@@ -98,6 +98,14 @@ describe('MobileMenuNavLink', () => {
     )
   })
 
+  it('marks the emergency SOS item as current on its page', () => {
+    renderLink(findMenuItem('mobileMenu.item.emergencySos'), '/en/sos/new')
+
+    expect(
+      screen.getByRole('link', { name: 'Emergency SOS' }),
+    ).toHaveAttribute('aria-current', 'page')
+  })
+
   it('links request relief to the creation page and marks it current there', () => {
     renderLink(
       findMenuItem('mobileMenu.item.requestRelief'),

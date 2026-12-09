@@ -18,17 +18,14 @@ export function MobileMenuNavLink({
   const { t } = useTranslation()
   const { language } = useLanguage()
   const Icon = item.icon
-  const isEmergency = item.variant === 'emergency'
   const isActive = useIsActivePath(item.to)
   const isPlaceholder = item.to === '#'
 
   const className = cn(
     'flex min-h-11 items-center gap-2.5 rounded-lg px-2.5 text-[13px] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50',
-    isEmergency
-      ? 'bg-destructive-soft font-semibold text-destructive hover:bg-destructive/15'
-      : isActive
-        ? 'bg-primary-soft font-semibold text-primary'
-        : 'text-foreground hover:bg-muted',
+    isActive
+      ? 'bg-primary-soft font-semibold text-primary'
+      : 'text-foreground hover:bg-muted',
   )
 
   const content = (
