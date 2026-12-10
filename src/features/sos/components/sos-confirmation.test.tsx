@@ -64,6 +64,26 @@ describe('SosConfirmation', () => {
     expect(onReset).toHaveBeenCalledTimes(1)
   })
 
+  it.each([
+    { modifier: 'Ctrl', mouseEventInit: { ctrlKey: true } },
+    { modifier: 'Cmd', mouseEventInit: { metaKey: true } },
+    { modifier: 'Shift', mouseEventInit: { shiftKey: true } },
+    { modifier: 'Alt', mouseEventInit: { altKey: true } },
+  ])(
+    'does not clear the sent state for a $modifier click on Done',
+    ({ mouseEventInit }) => {
+      const onReset = vi.fn()
+      renderConfirmation(locationSos, onReset)
+
+      fireEvent.click(
+        screen.getByRole('link', { name: 'Done' }),
+        mouseEventInit,
+      )
+
+      expect(onReset).not.toHaveBeenCalled()
+    },
+  )
+
   it('uses the mobile message when no location was sent', () => {
     renderConfirmation(mobileSos)
 

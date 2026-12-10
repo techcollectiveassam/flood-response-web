@@ -90,16 +90,17 @@ export function SosTriggerButton({
     mobileSosRequest.mutate({ reporterMobile: normalizedMobile })
   }
 
+  function handleReset() {
+    gpsSosRequest.reset()
+    mobileSosRequest.reset()
+    setMobile('')
+    setMobileError(false)
+  }
+
   if (createdSos) {
     return (
       <div className={panelClassName}>
-        <SosConfirmation
-          sos={createdSos}
-          onReset={() => {
-            gpsSosRequest.reset()
-            mobileSosRequest.reset()
-          }}
-        />
+        <SosConfirmation sos={createdSos} onReset={handleReset} />
       </div>
     )
   }

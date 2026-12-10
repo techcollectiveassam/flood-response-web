@@ -1,7 +1,10 @@
 import { UserPlus } from 'lucide-react'
+import userEvent from '@testing-library/user-event'
 import { createMemoryRouter, RouterProvider } from 'react-router'
 import { describe, expect, it } from 'vitest'
 import { renderWithProviders, screen } from '@/testing/test-utils'
+import { LANGUAGE_STORAGE_KEY } from '@/lib/i18n/config'
+import { i18n } from '@/lib/i18n/i18n'
 import type { DesktopHeaderNavItem } from './desktop-header-nav-config'
 import { DesktopHeaderNav } from './desktop-header-nav'
 
@@ -68,5 +71,24 @@ describe('DesktopHeaderNav', () => {
     expect(screen.getByRole('link', { name: 'Volunteer' })).not.toHaveAttribute(
       'aria-current',
     )
+  })
+
+  it('localizes in-app destinations from the URL locale when another preference is stored', async () => {
+    const reportItem: DesktopHeaderNavItem = {
+      labelKey: 'header.report',
+      to: '/report-flood',
+    }
+
+    localStorage.setItem(LANGUAGE_STORAGE_KEY, 'hi')
+    await i18n.changeLanguage('as')
+
+    const router = renderNav([reportItem], '/as/sos/new')
+    const reportLink = screen.getByRole('link')
+
+    expect(reportLink).toHaveAttribute('href', '/as/report-flood')
+
+    await userEvent.click(reportLink)
+
+    expect(router.state.location.pathname).toBe('/as/report-flood')
   })
 })
