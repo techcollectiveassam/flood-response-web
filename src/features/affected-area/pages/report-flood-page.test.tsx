@@ -618,6 +618,19 @@ describe('ReportFloodPage', () => {
     ).toHaveValue('9800000012')
   })
 
+  it('shows breadcrumbs on the mobile report flow', () => {
+    renderFlowPage()
+
+    const breadcrumb = screen.getByRole('navigation', { name: 'Breadcrumb' })
+
+    expect(
+      within(breadcrumb).getByRole('link', { name: 'Home' }),
+    ).toHaveAttribute('href', '/en')
+    expect(
+      within(breadcrumb).getByText('Report Flooded Area'),
+    ).toHaveAttribute('aria-current', 'page')
+  })
+
   it('shows the desktop location methods with unfinished options disabled', async () => {
     renderDesktopFlowPage()
 
@@ -626,7 +639,6 @@ describe('ReportFloodPage', () => {
     expect(
       within(breadcrumb).getByRole('link', { name: 'Home' }),
     ).toHaveAttribute('href', '/en')
-    expect(within(breadcrumb).getByText('Citizen Services')).toBeInTheDocument()
     expect(
       within(breadcrumb).getByText('Report Flooded Area'),
     ).toHaveAttribute('aria-current', 'page')

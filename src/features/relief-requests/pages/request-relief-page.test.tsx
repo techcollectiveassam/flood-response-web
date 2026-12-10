@@ -142,6 +142,19 @@ describe('RequestReliefPage', () => {
     ).toBeInTheDocument()
   })
 
+  it('shows breadcrumbs above the relief request form', () => {
+    renderPage()
+
+    const breadcrumb = screen.getByRole('navigation', { name: 'Breadcrumb' })
+
+    expect(
+      within(breadcrumb).getByRole('link', { name: 'Home' }),
+    ).toHaveAttribute('href', '/en')
+    expect(
+      within(breadcrumb).getByText('Request Relief Resources'),
+    ).toHaveAttribute('aria-current', 'page')
+  })
+
   it('links back to the citizen home', () => {
     renderPage()
 

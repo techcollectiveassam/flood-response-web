@@ -1,6 +1,9 @@
 import { useEffect, useRef, useState } from 'react'
 import type { FormEvent } from 'react'
+import { Breadcrumb } from '@/components/breadcrumb'
+import { useLanguage } from '@/hooks/use-language'
 import { getApiErrorKey } from '@/lib/api-error'
+import { buildLocalizedPath } from '@/lib/i18n/locale-segment'
 import { useCreateReliefRequest } from '../api/create-relief-request'
 import { DeliveryPointCard } from '../components/delivery-point-card'
 import { FulfillmentCard } from '../components/fulfillment-card'
@@ -127,9 +130,23 @@ function RequestReliefForm() {
 }
 
 export function RequestReliefPage() {
+  const { language } = useLanguage()
+
   return (
-    <ReliefRequestDraftProvider>
-      <RequestReliefForm />
-    </ReliefRequestDraftProvider>
+    <div className="flex flex-col gap-5">
+      <Breadcrumb
+        items={[
+          {
+            labelKey: 'affectedArea.breadcrumb.home',
+            to: buildLocalizedPath(language, '/'),
+          },
+          { labelKey: 'reliefRequest.intro.title' },
+        ]}
+      />
+
+      <ReliefRequestDraftProvider>
+        <RequestReliefForm />
+      </ReliefRequestDraftProvider>
+    </div>
   )
 }

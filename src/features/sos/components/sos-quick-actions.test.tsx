@@ -1,8 +1,9 @@
 import type { ReactElement } from 'react'
 import { MemoryRouter } from 'react-router'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { renderWithProviders, screen } from '@/testing/test-utils'
+import { renderWithProviders, screen, within } from '@/testing/test-utils'
 import { i18n } from '@/lib/i18n/i18n'
+import { SosCreatePage } from '../pages/sos-create-page'
 import { SosQuickActions } from './sos-quick-actions'
 import { SosQuickActionsDesktop } from './sos-quick-actions-desktop'
 import { SosQuickActionsMobile } from './sos-quick-actions-mobile'
@@ -110,6 +111,19 @@ describe('SosQuickActions', () => {
     expectRegionalSituationLink()
 
     expectSosTrigger()
+  })
+
+  it('shows breadcrumbs on the SOS create page', () => {
+    renderQuickActions(<SosCreatePage />)
+
+    const breadcrumb = screen.getByRole('navigation', { name: 'Breadcrumb' })
+
+    expect(
+      within(breadcrumb).getByRole('link', { name: 'Home' }),
+    ).toHaveAttribute('href', '/en')
+    expect(
+      within(breadcrumb).getByText('Create SOS Request'),
+    ).toHaveAttribute('aria-current', 'page')
   })
 
   it('selects the desktop layout on desktop viewports', () => {
