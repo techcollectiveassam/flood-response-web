@@ -67,21 +67,17 @@ describe('MobileAppShell', () => {
     expect(menuButton).toHaveAttribute('aria-expanded', 'false')
   })
 
-  it('keeps the navigation menu open after switching language inside it', async () => {
-    const router = renderShell('/en')
+  it('renders the global footer outside the navigation menu', () => {
+    renderShell('/en')
 
-    await userEvent.click(
-      screen.getByRole('button', { name: 'Open navigation menu' }),
-    )
+    const footer = screen.getByRole('contentinfo')
 
-    expect(await screen.findByRole('dialog')).toBeInTheDocument()
-
-    await userEvent.click(screen.getByRole('button', { name: 'हिन्दी' }))
-
-    await waitFor(() => {
-      expect(router.state.location.pathname).toBe('/hi')
-    })
-    expect(screen.getByRole('dialog')).toBeInTheDocument()
+    expect(
+      within(footer).getByRole('link', { name: 'Privacy Policy' }),
+    ).toBeInTheDocument()
+    expect(
+      within(footer).getByRole('group', { name: 'Language' }),
+    ).toBeInTheDocument()
   })
 
   it('links the brand, report area, and emergency SOS menu items to localized routes', async () => {

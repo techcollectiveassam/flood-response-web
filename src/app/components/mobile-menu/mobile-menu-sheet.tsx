@@ -1,6 +1,5 @@
 import { useTranslation } from 'react-i18next'
 import { Sheet, SheetContent } from '@/components/ui/sheet'
-import { MobileMenuFooter } from './mobile-menu-footer'
 import { MobileMenuHeader } from './mobile-menu-header'
 import { mobileMenuGroups } from './mobile-menu-config'
 import { MobileMenuNavGroup } from './mobile-menu-nav-group'
@@ -33,7 +32,6 @@ export function MobileMenuSheet({ open, onOpenChange }: MobileMenuSheetProps) {
             ))}
           </nav>
         </div>
-        <MobileMenuFooter />
       </SheetContent>
     </Sheet>
   )

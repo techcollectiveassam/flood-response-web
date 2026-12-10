@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { Outlet, useLocation } from 'react-router'
+import { MobileFooter } from '@/app/components/mobile-footer/mobile-footer'
 import { MobileHeader } from '@/app/components/mobile-header/mobile-header'
 import { MobileMenuSheet } from '@/app/components/mobile-menu/mobile-menu-sheet'
 import { SkipToContentLink } from '@/app/components/skip-to-content-link'
@@ -24,16 +25,17 @@ export function MobileAppShell() {
   const routeKey = stripLocaleSegment(pathname)
 
   return (
-    <div className="min-h-screen bg-background text-foreground">
+    <div className="flex min-h-screen flex-col bg-background text-foreground">
       <SkipToContentLink />
       <MobileNavigation key={routeKey} />
       <main
         id="main-content"
         tabIndex={-1}
-        className="container mx-auto px-4 py-6 focus:outline-none"
+        className="container mx-auto flex-1 px-4 py-6 focus:outline-none"
       >
         <Outlet />
       </main>
+      <MobileFooter />
     </div>
   )
 }
