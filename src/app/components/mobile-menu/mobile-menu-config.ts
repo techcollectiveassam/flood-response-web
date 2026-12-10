@@ -9,13 +9,10 @@ import {
 import type { LucideIcon } from 'lucide-react'
 import type { TranslationKey } from '@/lib/i18n/catalog'
 
-export type MobileMenuItemVariant = 'default' | 'emergency'
-
 export type MobileMenuItem = {
   labelKey: TranslationKey
   icon: LucideIcon
   to: string
-  variant?: MobileMenuItemVariant
 }
 
 export type MobileMenuGroup = {
@@ -43,7 +40,6 @@ export const mobileMenuGroups: MobileMenuGroup[] = [
         labelKey: 'mobileMenu.item.emergencySos',
         icon: Siren,
         to: '/sos/new',
-        variant: 'emergency',
       },
     ],
   },

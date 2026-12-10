@@ -1,11 +1,8 @@
 import type { TranslationKey } from '@/lib/i18n/catalog'
 
-export type DesktopFooterLinkVariant = 'default' | 'emergency'
-
 export type DesktopFooterLink = {
   labelKey: TranslationKey
   to: string
-  variant?: DesktopFooterLinkVariant
 }
 
 export type DesktopFooterLinkGroup = {
@@ -22,7 +19,6 @@ export const desktopFooterLinkGroups: DesktopFooterLinkGroup[] = [
       {
         labelKey: 'footer.link.reportFloodedArea',
         to: '/report-flood',
-        variant: 'emergency',
       },
       {
         labelKey: 'footer.link.requestRelief',

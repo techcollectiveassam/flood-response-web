@@ -1,3 +1,4 @@
+import userEvent from '@testing-library/user-event'
 import { MemoryRouter } from 'react-router'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { PERMISSION_DENIED_ERROR_CODE } from '@/lib/api-error'
@@ -145,6 +146,40 @@ describe('SosTriggerButton submission guards', () => {
       ),
     ).toBeInTheDocument()
     expect(screen.queryByLabelText('Mobile number')).not.toBeInTheDocument()
+  })
+
+  it('clears the mobile number when Done returns to the form', async () => {
+    const user = userEvent.setup()
+    showLocationError()
+
+    const { rerender } = renderWithProviders(
+      <MemoryRouter>
+        <SosTriggerButton />
+      </MemoryRouter>,
+    )
+
+    await user.type(screen.getByLabelText('Mobile number'), '9800000000')
+
+    mocks.mobile.isSuccess = true
+    mocks.mobile.data = mobileSos
+    rerender(
+      <MemoryRouter>
+        <SosTriggerButton />
+      </MemoryRouter>,
+    )
+
+    await user.click(screen.getByRole('link', { name: 'Done' }))
+
+    mocks.mobile.isSuccess = false
+    mocks.mobile.data = undefined
+    rerender(
+      <MemoryRouter>
+        <SosTriggerButton />
+      </MemoryRouter>,
+    )
+
+    expect(screen.getByLabelText('Mobile number')).toHaveValue('')
+    expect(mocks.mobile.reset).toHaveBeenCalled()
   })
 
   it('shows the confirmation with coordinates after a successful GPS request', () => {

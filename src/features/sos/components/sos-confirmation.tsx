@@ -1,5 +1,6 @@
 import { CircleCheck, Copy, MapPin } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
+import type { MouseEvent } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router'
 import { useLanguage } from '@/hooks/use-language'
@@ -45,6 +46,14 @@ export function SosConfirmation({ sos, onReset }: SosConfirmationProps) {
     } catch {
       setCopied(false)
     }
+  }
+
+  function handleDoneClick(event: MouseEvent<HTMLAnchorElement>) {
+    if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) {
+      return
+    }
+
+    onReset()
   }
 
   return (
@@ -123,7 +132,8 @@ export function SosConfirmation({ sos, onReset }: SosConfirmationProps) {
 
       <div className="mt-5 flex flex-col gap-2">
         <Link
-          to={buildLocalizedPath(language, '/sos')}
+          to={buildLocalizedPath(language, '/sos/new')}
+          onClick={handleDoneClick}
           className="inline-flex min-h-11 items-center justify-center rounded-lg bg-primary px-4 text-sm font-bold text-primary-foreground transition-colors hover:bg-primary/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50"
         >
           {t('sos.confirmation.done')}
