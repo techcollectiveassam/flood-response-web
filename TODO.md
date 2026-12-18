@@ -28,24 +28,23 @@ all-in-viewport instead of pagination, phased frontend increments) is
 planned in [docs/situation-map-api-plan.md](docs/situation-map-api-plan.md).
 That plan supersedes the earlier combined `/situation/feed` assumption.
 
-- [ ] Mask precise SOS coordinates before launch. The situation feed schema
-      requires precise `location` points for SOS requests, and the map
-      currently renders exact fixture locations for development. Decide how
-      coordinates are generalized/masked (see plan §7).
-- [ ] Confirm the affected-areas list endpoint returns polygon geometry
-      (PostGIS `ST_AsGeoJSON`). The frontend schema already accepts Point or
-      Polygon geometry, but the backend contract is unverified. Until then
-      the situation map uses fixtures.
-- [ ] Replace the situation feed fixture with MSW handlers and TanStack
-      Query hooks per the plan's increments. The situation page still
-      renders `situationFeedFixture` behind the demo notice, and there is
-      no fetcher/hook/handler yet. TanStack Query and MSW are installed and
-      used by the affected-area, relief-requests, and SOS features — follow
-      that pattern.
+- [ ] Verify SOS coordinate masking end-to-end before launch. The backend
+      map endpoint rounds coordinates to ~100 m and returns clusters below
+      zoom 12 (per its OpenAPI), but masking of a precise-coordinate input
+      still needs a backend test/fixture to confirm raw coordinates never
+      appear (see plan §7).
+- [x] Confirm the affected-areas map endpoint returns polygon geometry.
+      `GET /api/v1/map/affected-areas` returns GeoJSON Point/Polygon
+      geometry simplified by zoom; the frontend validates it with
+      `situationAreaGeometrySchema`.
+- [x] Replace the situation feed fixture with MSW handlers and TanStack
+      Query hooks per the plan's increments. Both map layers now load live
+      (`useGetSosRequests`, `useGetAffectedAreas`) with per-layer
+      loading/error states; fixture and demo notice removed.
 
 ## i18n follow-up
 
-- [ ] Native review of 996 machine-drafted keys: 332 each for `as`, `hi`,
+- [ ] Native review of 990 machine-drafted keys: 330 each for `as`, `hi`,
       `bn`. Source: `src/lib/i18n/review-status.json`.
       `npm run check:i18n:release` stays red until this list is empty.
 - [ ] Assamese quality review: use Assamese vocabulary and `ৰ`/`ৱ`; never copy Bengali.

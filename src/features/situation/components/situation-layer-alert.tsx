@@ -1,17 +1,21 @@
 import { TriangleAlert } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 
-type SituationSosAlertProps = {
+type SituationLayerAlertProps = {
   errorMessage?: string
   isPending: boolean
+  // Already-translated "<layer>: Loading" text composed by the page,
+  // e.g. "Affected area: Loading" or "SOS request: Loading".
+  loadingText: string
   onRetry: () => void
 }
 
-export function SituationSosAlert({
+export function SituationLayerAlert({
   errorMessage,
   isPending,
+  loadingText,
   onRetry,
-}: SituationSosAlertProps) {
+}: SituationLayerAlertProps) {
   const { t } = useTranslation()
 
   if (!errorMessage && !isPending) {
@@ -21,7 +25,7 @@ export function SituationSosAlert({
   if (!errorMessage) {
     return (
       <p role="status" className="text-sm text-muted-foreground">
-        {t('situation.legend.sos')}: {t('common.loading')}
+        {loadingText}
       </p>
     )
   }
