@@ -23,20 +23,25 @@ Last updated: 2026-12-10
 
 ## Situation map follow-up
 
-- [ ] Mask precise SOS coordinates in the public feed before launch. The
-      situation feed schema requires precise `location` points for SOS
-      requests, and the map currently renders exact fixture locations for
-      development. Decide how coordinates are generalized/masked.
+Public map data sourcing (separate unauthenticated endpoints per entity,
+all-in-viewport instead of pagination, phased frontend increments) is
+planned in [docs/situation-map-api-plan.md](docs/situation-map-api-plan.md).
+That plan supersedes the earlier combined `/situation/feed` assumption.
+
+- [ ] Mask precise SOS coordinates before launch. The situation feed schema
+      requires precise `location` points for SOS requests, and the map
+      currently renders exact fixture locations for development. Decide how
+      coordinates are generalized/masked (see plan §7).
 - [ ] Confirm the affected-areas list endpoint returns polygon geometry
       (PostGIS `ST_AsGeoJSON`). The frontend schema already accepts Point or
       Polygon geometry, but the backend contract is unverified. Until then
       the situation map uses fixtures.
-- [ ] Replace the situation feed fixture with MSW handlers and a TanStack
-      Query hook once the `/situation/feed` backend endpoint exists. The
-      situation page still renders `situationFeedFixture` behind the demo
-      notice, and there is no feed fetcher/hook/handler yet. TanStack Query
-      and MSW are installed and used by the affected-area, relief-requests,
-      and SOS features — follow that pattern.
+- [ ] Replace the situation feed fixture with MSW handlers and TanStack
+      Query hooks per the plan's increments. The situation page still
+      renders `situationFeedFixture` behind the demo notice, and there is
+      no fetcher/hook/handler yet. TanStack Query and MSW are installed and
+      used by the affected-area, relief-requests, and SOS features — follow
+      that pattern.
 
 ## i18n follow-up
 

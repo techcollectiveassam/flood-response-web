@@ -4,6 +4,7 @@ import type {
   FillLayerSpecification,
   FilterSpecification,
   LineLayerSpecification,
+  SymbolLayerSpecification,
 } from 'maplibre-gl'
 import { setWorkerUrl } from 'maplibre-gl'
 import workerUrl from 'maplibre-gl/dist/maplibre-gl-worker.mjs?worker&url'
@@ -11,7 +12,8 @@ import 'maplibre-gl/dist/maplibre-gl.css'
 import { useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Layer, Map, NavigationControl, Source } from 'react-map-gl/maplibre'
-import type { SituationFeed } from '../api/situation-feed'
+import type { SosMapFeature } from '../api/get-sos-requests'
+import type { SituationArea } from '../api/situation-feed'
 import { SituationLayerControl } from './situation-layer-control'
 import { SituationLegend } from './situation-legend'
 import { initialMapView, mapStyleUrl } from '../config/map'
@@ -77,8 +79,51 @@ const sosRequestCirclePaint: CircleLayerSpecification['paint'] = {
   'circle-stroke-width': 2,
 }
 
+const sosPointFilter: FilterSpecification = [
+  '==',
+  ['get', 'featureType'],
+  'point',
+]
+
+const sosClusterFilter: FilterSpecification = [
+  '==',
+  ['get', 'featureType'],
+  'cluster',
+]
+
+const sosClusterCircleRadius: ExpressionSpecification = [
+  'step',
+  ['get', 'count'],
+  16,
+  10,
+  22,
+  100,
+  30,
+]
+
+const sosClusterCirclePaint: CircleLayerSpecification['paint'] = {
+  'circle-radius': sosClusterCircleRadius,
+  'circle-color': statusColors.sos,
+  'circle-opacity': 0.85,
+  'circle-stroke-color': '#ffffff',
+  'circle-stroke-width': 2,
+}
+
+const sosClusterLabelLayout: SymbolLayerSpecification['layout'] = {
+  'text-field': ['to-string', ['get', 'count']],
+  'text-font': ['Noto Sans Bold'],
+  'text-size': 12,
+  'text-allow-overlap': true,
+  'text-ignore-placement': true,
+}
+
+const sosClusterLabelPaint: SymbolLayerSpecification['paint'] = {
+  'text-color': '#ffffff',
+}
+
 type SituationMapProps = {
-  feed: SituationFeed
+  areas: SituationArea[]
+  sosRequests: SosMapFeature[]
 }
 
 type MapCamera = {
@@ -89,7 +134,7 @@ type MapCamera = {
   pitch: number
 }
 
-export function SituationMap({ feed }: SituationMapProps) {
+export function SituationMap({ areas, sosRequests }: SituationMapProps) {
   const { t, i18n } = useTranslation()
   const [showAreas, setShowAreas] = useState(true)
   const [showSosRequests, setShowSosRequests] = useState(true)
@@ -110,12 +155,12 @@ export function SituationMap({ feed }: SituationMapProps) {
   )
 
   const areaFeatures = useMemo(
-    () => toAreaFeatureCollection(feed.areas),
-    [feed.areas],
+    () => toAreaFeatureCollection(areas),
+    [areas],
   )
   const sosRequestFeatures = useMemo(
-    () => toSosRequestFeatureCollection(feed.sosRequests),
-    [feed.sosRequests],
+    () => toSosRequestFeatureCollection(sosRequests),
+    [sosRequests],
   )
 
   return (
@@ -161,8 +206,26 @@ export function SituationMap({ feed }: SituationMapProps) {
           data={sosRequestFeatures}
         >
           <Layer
+            id="situation-sos-requests-clusters"
+            type="circle"
+            filter={sosClusterFilter}
+            layout={{ visibility: showSosRequests ? 'visible' : 'none' }}
+            paint={sosClusterCirclePaint}
+          />
+          <Layer
+            id="situation-sos-requests-cluster-labels"
+            type="symbol"
+            filter={sosClusterFilter}
+            layout={{
+              ...sosClusterLabelLayout,
+              visibility: showSosRequests ? 'visible' : 'none',
+            }}
+            paint={sosClusterLabelPaint}
+          />
+          <Layer
             id="situation-sos-requests-points"
             type="circle"
+            filter={sosPointFilter}
             layout={{ visibility: showSosRequests ? 'visible' : 'none' }}
             paint={sosRequestCirclePaint}
           />

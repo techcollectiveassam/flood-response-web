@@ -1,5 +1,6 @@
 import type { FeatureCollection, Point, Polygon } from 'geojson'
-import type { SituationArea, SosRequest } from '../api/situation-feed'
+import type { SosMapFeature } from '../api/get-sos-requests'
+import type { SituationArea } from '../api/situation-feed'
 
 type AreaProperties = {
   id: string
@@ -8,8 +9,10 @@ type AreaProperties = {
 }
 
 type SosRequestProperties = {
-  id: string
-  status: SosRequest['status']
+  featureType: SosMapFeature['type']
+  count: number
+  status: 'reported' | 'active' | 'resolved' | null
+  reportCount: number
 }
 
 export function toAreaFeatureCollection(
@@ -51,24 +54,30 @@ export function toAreaFeatureCollection(
 }
 
 export function toSosRequestFeatureCollection(
-  sosRequests: SosRequest[],
+  sosRequests: SosMapFeature[],
 ): FeatureCollection<Point, SosRequestProperties> {
   return {
     type: 'FeatureCollection',
     features: sosRequests.map((sosRequest) => ({
       type: 'Feature',
-      id: sosRequest.id,
       geometry: {
         type: 'Point',
-        coordinates: [
-          sosRequest.location.longitude,
-          sosRequest.location.latitude,
-        ],
+        coordinates: [sosRequest.longitude, sosRequest.latitude],
       },
-      properties: {
-        id: sosRequest.id,
-        status: sosRequest.status,
-      },
+      properties:
+        sosRequest.type === 'cluster'
+          ? {
+              featureType: sosRequest.type,
+              count: sosRequest.count,
+              status: null,
+              reportCount: 0,
+            }
+          : {
+              featureType: sosRequest.type,
+              count: 1,
+              status: sosRequest.status,
+              reportCount: sosRequest.reportCount,
+            },
     })),
   }
 }
