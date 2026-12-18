@@ -1,8 +1,15 @@
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { delay, http, HttpResponse } from 'msw'
+import { createElement, type ReactNode } from 'react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { API_ERROR_CODES } from '@/lib/api-error'
 import { server } from '@/testing/mocks/server'
-import { getSosRequests, type GetSosRequestsParams } from './get-sos-requests'
+import { act, renderHook } from '@/testing/test-utils'
+import {
+  getSosRequests,
+  useGetSosRequests,
+  type GetSosRequestsParams,
+} from './get-sos-requests'
 
 const DISASTER_REF_ID = '3f2a9c1e-7b4d-4e2a-9c1e-5d6f7a8b9c0d'
 
@@ -161,5 +168,84 @@ describe('getSosRequests', () => {
     await expect(getSosRequests(params)).rejects.toMatchObject({
       code: API_ERROR_CODES.VALIDATION,
     })
+  })
+})
+
+function createQueryWrapper() {
+  const queryClient = new QueryClient({
+    defaultOptions: { queries: { retry: false } },
+  })
+  return function QueryWrapper({ children }: { children: ReactNode }) {
+    return createElement(
+      QueryClientProvider,
+      { client: queryClient },
+      children,
+    )
+  }
+}
+
+describe('useGetSosRequests polling', () => {
+  beforeEach(() => {
+    vi.stubEnv('VITE_DISASTER_REF_ID', DISASTER_REF_ID)
+    vi.useFakeTimers()
+  })
+
+  afterEach(() => {
+    vi.useRealTimers()
+    vi.unstubAllEnvs()
+  })
+
+  it('refetches every 60 seconds while mounted', async () => {
+    let hits = 0
+    server.use(
+      http.get('*/api/v1/map/sos', () => {
+        hits += 1
+        return HttpResponse.json({
+          data: [pointFixture],
+          meta: metaFixture,
+        })
+      }),
+    )
+
+    renderHook(() => useGetSosRequests(params), {
+      wrapper: createQueryWrapper(),
+    })
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(0)
+    })
+    expect(hits).toBe(1)
+
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(60_000)
+    })
+    expect(hits).toBe(2)
+  })
+
+  it('stops polling after unmount', async () => {
+    let hits = 0
+    server.use(
+      http.get('*/api/v1/map/sos', () => {
+        hits += 1
+        return HttpResponse.json({
+          data: [pointFixture],
+          meta: metaFixture,
+        })
+      }),
+    )
+
+    const { unmount } = renderHook(() => useGetSosRequests(params), {
+      wrapper: createQueryWrapper(),
+    })
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(0)
+    })
+    expect(hits).toBe(1)
+
+    unmount()
+
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(120_000)
+    })
+    expect(hits).toBe(1)
   })
 })

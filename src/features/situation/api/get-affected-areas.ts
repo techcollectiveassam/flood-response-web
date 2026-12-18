@@ -1,10 +1,11 @@
-import { useQuery } from '@tanstack/react-query'
+import { keepPreviousData, useQuery } from '@tanstack/react-query'
 import { z } from 'zod'
 import { getDisasterRefId } from '@/config/api'
 import { API_ERROR_CODES, ApiError, normalizeApiError } from '@/lib/api-error'
 import { apiClient } from '@/lib/api-client'
-import { situationAreaGeometrySchema } from './situation-feed'
-import type { SituationArea } from './situation-feed'
+import { SITUATION_AFFECTED_AREAS_MAP_QUERY_KEY } from '@/lib/query-keys'
+import { situationAreaGeometrySchema } from './situation-areas'
+import type { SituationArea } from './situation-areas'
 
 const latitudeSchema = z.number().min(-90).max(90)
 const longitudeSchema = z.number().min(-180).max(180)
@@ -93,7 +94,7 @@ const getAffectedAreasParamsSchema = z.object({
 
 export const affectedAreaMapKeys = {
   list: (params: GetAffectedAreasParams) =>
-    ['situation', 'affected-areas-map', params] as const,
+    [...SITUATION_AFFECTED_AREAS_MAP_QUERY_KEY, params] as const,
 }
 
 export async function getAffectedAreas(
@@ -137,5 +138,14 @@ export function useGetAffectedAreas(params: GetAffectedAreasParams) {
   return useQuery({
     queryKey: affectedAreaMapKeys.list(params),
     queryFn: ({ signal }) => getAffectedAreas(params, signal),
+    // Keep showing the previous viewport's areas while the new
+    // viewport loads, instead of flashing an empty layer.
+    placeholderData: keepPreviousData,
+    // Areas change slowly (and polygons are the heaviest payload), so
+    // treat cached data as fresh for 5 minutes instead of the app-wide
+    // 30s default: remounts/focus refetches reuse the cache within
+    // that window. Matches the backend's Cache-Control: max-age=300.
+    // No refetchInterval — areas refetch on viewport change only.
+    staleTime: 300_000,
   })
 }

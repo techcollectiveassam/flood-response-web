@@ -44,7 +44,7 @@ That plan supersedes the earlier combined `/situation/feed` assumption.
 
 ## i18n follow-up
 
-- [ ] Native review of 990 machine-drafted keys: 330 each for `as`, `hi`,
+- [ ] Native review of 1020 machine-drafted keys: 340 each for `as`, `hi`,
       `bn`. Source: `src/lib/i18n/review-status.json`.
       `npm run check:i18n:release` stays red until this list is empty.
 - [ ] Assamese quality review: use Assamese vocabulary and `ৰ`/`ৱ`; never copy Bengali.

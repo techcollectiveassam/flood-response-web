@@ -1,4 +1,4 @@
-import { TriangleAlert } from 'lucide-react'
+import { Info, TriangleAlert } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 
 type SituationLayerAlertProps = {
@@ -8,6 +8,8 @@ type SituationLayerAlertProps = {
   // e.g. "Affected area: Loading" or "SOS request: Loading".
   loadingText: string
   onRetry: () => void
+  // True when the backend capped this layer's results (meta.truncated).
+  isTruncated?: boolean
 }
 
 export function SituationLayerAlert({
@@ -15,17 +17,30 @@ export function SituationLayerAlert({
   isPending,
   loadingText,
   onRetry,
+  isTruncated = false,
 }: SituationLayerAlertProps) {
   const { t } = useTranslation()
 
-  if (!errorMessage && !isPending) {
+  if (!errorMessage && !isPending && !isTruncated) {
     return null
   }
 
-  if (!errorMessage) {
+  if (!errorMessage && isPending) {
     return (
       <p role="status" className="text-sm text-muted-foreground">
         {loadingText}
+      </p>
+    )
+  }
+
+  if (!errorMessage && isTruncated) {
+    return (
+      <p
+        role="status"
+        className="flex items-start gap-3 rounded-xl border border-info/40 bg-info-soft/40 px-4 py-3 text-sm text-foreground"
+      >
+        <Info aria-hidden="true" className="mt-0.5 size-4 shrink-0 text-info" />
+        {t('situation.layerTruncated')}
       </p>
     )
   }

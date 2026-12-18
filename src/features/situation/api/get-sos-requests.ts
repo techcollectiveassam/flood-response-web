@@ -1,8 +1,9 @@
-import { useQuery } from '@tanstack/react-query'
+import { keepPreviousData, useQuery } from '@tanstack/react-query'
 import { z } from 'zod'
 import { getDisasterRefId } from '@/config/api'
 import { API_ERROR_CODES, ApiError, normalizeApiError } from '@/lib/api-error'
 import { apiClient } from '@/lib/api-client'
+import { SITUATION_SOS_MAP_QUERY_KEY } from '@/lib/query-keys'
 
 const latitudeSchema = z.number().min(-90).max(90)
 const longitudeSchema = z.number().min(-180).max(180)
@@ -91,7 +92,7 @@ const getSosRequestsParamsSchema = z.object({
 
 export const sosMapKeys = {
   list: (params: GetSosRequestsParams) =>
-    ['situation', 'sos-map', params] as const,
+    [...SITUATION_SOS_MAP_QUERY_KEY, params] as const,
 }
 
 export async function getSosRequests(
@@ -134,5 +135,13 @@ export function useGetSosRequests(params: GetSosRequestsParams) {
   return useQuery({
     queryKey: sosMapKeys.list(params),
     queryFn: ({ signal }) => getSosRequests(params, signal),
+    // Keep showing the previous viewport's features while the new
+    // viewport loads, instead of flashing an empty layer.
+    placeholderData: keepPreviousData,
+    // SOS data changes quickly during a flood. Poll every 60s while
+    // this hook is mounted (TanStack pauses interval refetches while
+    // the window is unfocused, and clears the timer on unmount).
+    // Matches the backend's Cache-Control: max-age=60.
+    refetchInterval: 60_000,
   })
 }

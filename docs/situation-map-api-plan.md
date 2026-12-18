@@ -1,6 +1,8 @@
 # Public Situation Map API Plan
 
-**Status:** Proposed
+**Status:** Implemented (frontend) — live SOS + affected areas, viewport
+refetch, SOS polling, truncated notices, and detail popups are in place.
+Backend SOS masking verification remains pending (see `TODO.md`).
 **Date:** 2026-12-14
 **Feature:** `src/features/situation`
 **Related:** [TODO.md](../TODO.md) → "Situation map follow-up"
@@ -140,7 +142,7 @@ src/features/situation/
   api/
     get-affected-areas.ts    # schema, fetcher, useGetAffectedAreas, areaKeys
     get-sos-requests.ts      # schema, fetcher, useGetSosRequests, sosKeys
-    situation-feed.ts        # combined schema — migrated/deprecated during Increment 1–2
+    situation-areas.ts       # shared SituationArea domain schema + geometry validation
   mocks/
     fixtures/                # per-resource fixtures (split from situation-feed fixture)
   …components/pages/utils    # SituationMap props change: feed → areas + sosRequests
@@ -239,9 +241,9 @@ Additionally for this work:
 
 ## 13. Acceptance criteria (v1)
 
-- [ ] Map renders live areas + SOS from the two public endpoints; fixture and demo notice removed.
-- [ ] Disabling/killing either endpoint (MSW/devtools) leaves the other layer fully usable with a localized retry affordance.
-- [ ] Payloads contain no PII and no precise SOS coordinates; masking/clustering verified by tests.
-- [ ] "All in viewport" semantics with `bbox`/`zoom` supported contractually; no page-number pagination anywhere in map flows.
-- [ ] Per-layer caching/polling tuned (SOS fresher than areas); truncated responses surface a "zoom in" affordance instead of silently hiding data.
-- [ ] Gate commands green: `npx tsc -b`, `npm run lint`, `npm run test:run`, `npm run check:i18n`.
+- [x] Map renders live areas + SOS from the two public endpoints; fixture and demo notice removed.
+- [x] Disabling/killing either endpoint (MSW/devtools) leaves the other layer fully usable with a localized retry affordance.
+- [ ] Payloads contain no PII and no precise SOS coordinates; masking/clustering verified by tests. *(Backend rounds coordinates to ~100 m and clusters below zoom 12; a backend precise-coordinate test is still pending — see `TODO.md`.)*
+- [x] "All in viewport" semantics with `bbox`/`zoom` supported contractually; no page-number pagination anywhere in map flows.
+- [x] Per-layer caching/polling tuned (SOS fresher than areas); truncated responses surface a "zoom in" affordance instead of silently hiding data.
+- [x] Gate commands green: `npx tsc -b`, `npm run lint`, `npm run test:run`, `npm run check:i18n`.

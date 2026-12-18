@@ -1,6 +1,6 @@
 import type { FeatureCollection, Point, Polygon } from 'geojson'
 import type { SosMapFeature } from '../api/get-sos-requests'
-import type { SituationArea } from '../api/situation-feed'
+import type { SituationArea } from '../api/situation-areas'
 
 type AreaProperties = {
   id: string

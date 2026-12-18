@@ -1,9 +1,13 @@
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { http, HttpResponse } from 'msw'
+import { createElement, type ReactNode } from 'react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { API_ERROR_CODES } from '@/lib/api-error'
 import { server } from '@/testing/mocks/server'
+import { act, renderHook } from '@/testing/test-utils'
 import {
   getAffectedAreas,
+  useGetAffectedAreas,
   type GetAffectedAreasParams,
 } from './get-affected-areas'
 
@@ -171,5 +175,56 @@ describe('getAffectedAreas', () => {
     await expect(getAffectedAreas(params)).rejects.toMatchObject({
       code: API_ERROR_CODES.VALIDATION,
     })
+  })
+})
+
+function createQueryWrapper() {
+  const queryClient = new QueryClient({
+    defaultOptions: { queries: { retry: false } },
+  })
+  return function QueryWrapper({ children }: { children: ReactNode }) {
+    return createElement(
+      QueryClientProvider,
+      { client: queryClient },
+      children,
+    )
+  }
+}
+
+describe('useGetAffectedAreas freshness', () => {
+  beforeEach(() => {
+    vi.stubEnv('VITE_DISASTER_REF_ID', DISASTER_REF_ID)
+    vi.useFakeTimers()
+  })
+
+  afterEach(() => {
+    vi.useRealTimers()
+    vi.unstubAllEnvs()
+  })
+
+  it('does not poll on an interval', async () => {
+    let hits = 0
+    server.use(
+      http.get('*/api/v1/map/affected-areas', () => {
+        hits += 1
+        return HttpResponse.json({
+          data: [polygonFixture],
+          meta: metaFixture,
+        })
+      }),
+    )
+
+    renderHook(() => useGetAffectedAreas(params), {
+      wrapper: createQueryWrapper(),
+    })
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(0)
+    })
+    expect(hits).toBe(1)
+
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(180_000)
+    })
+    expect(hits).toBe(1)
   })
 })

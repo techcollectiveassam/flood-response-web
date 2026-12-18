@@ -3,6 +3,7 @@ import { delay, http, HttpResponse } from 'msw'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { server } from '@/testing/mocks/server'
 import {
+  fireEvent,
   renderWithProviders,
   screen,
   waitFor,
@@ -14,24 +15,47 @@ vi.mock('../components/situation-map', () => ({
   SituationMap: ({
     areas,
     sosRequests,
+    onViewportChange,
   }: {
     areas?: Array<{ id: string }>
     sosRequests?: Array<{ type: string }>
+    onViewportChange?: (viewport: {
+      bbox: { west: number; south: number; east: number; north: number }
+      zoom: number
+    }) => void
   }) => (
-    <div
-      data-testid="situation-map"
-      data-areas-count={areas?.length ?? 0}
-      data-sos-count={sosRequests?.length ?? 0}
-      data-sos-first-type={sosRequests?.[0]?.type ?? ''}
-    />
+    <div>
+      <div
+        data-testid="situation-map"
+        data-areas-count={areas?.length ?? 0}
+        data-sos-count={sosRequests?.length ?? 0}
+        data-sos-first-type={sosRequests?.[0]?.type ?? ''}
+      />
+      <button
+        type="button"
+        data-testid="emit-viewport"
+        onClick={() =>
+          onViewportChange?.({
+            bbox: { west: 91.3, south: 26.1, east: 92.8, north: 27.2 },
+            zoom: 12.7,
+          })
+        }
+      >
+        Emit viewport
+      </button>
+    </div>
   ),
 }))
 
+let areasRequests: URL[] = []
+let sosRequestsLog: URL[] = []
+
 const DISASTER_REF_ID = '3f2a9c1e-7b4d-4e2a-9c1e-5d6f7a8b9c0d'
 
-function useSuccessfulAreasHandler(delayMs = 0) {
+function useSuccessfulAreasHandler(delayMs = 0, truncated = false) {
   server.use(
-    http.get('*/api/v1/map/affected-areas', async () => {
+    http.get('*/api/v1/map/affected-areas', async ({ request }) => {
+      areasRequests.push(new URL(request.url))
       if (delayMs > 0) {
         await delay(delayMs)
       }
@@ -61,7 +85,7 @@ function useSuccessfulAreasHandler(delayMs = 0) {
         meta: {
           returned: 1,
           matching: 1,
-          truncated: false,
+          truncated,
           generated_at: '2026-12-18T10:00:00Z',
         },
       })
@@ -69,10 +93,11 @@ function useSuccessfulAreasHandler(delayMs = 0) {
   )
 }
 
-function useSuccessfulSosHandler() {
+function useSuccessfulSosHandler(truncated = false) {
   server.use(
-    http.get('*/api/v1/map/sos', () =>
-      HttpResponse.json({
+    http.get('*/api/v1/map/sos', ({ request }) => {
+      sosRequestsLog.push(new URL(request.url))
+      return HttpResponse.json({
         data: [
           {
             type: 'cluster',
@@ -92,16 +117,18 @@ function useSuccessfulSosHandler() {
         meta: {
           returned: 2,
           matching: 43,
-          truncated: false,
+          truncated,
           generated_at: '2026-12-18T10:00:00Z',
         },
-      }),
-    ),
+      })
+    }),
   )
 }
 
 describe('SituationPage', () => {
   beforeEach(() => {
+    areasRequests = []
+    sosRequestsLog = []
     vi.stubEnv('VITE_DISASTER_REF_ID', DISASTER_REF_ID)
     useSuccessfulAreasHandler()
     useSuccessfulSosHandler()
@@ -244,5 +271,60 @@ describe('SituationPage', () => {
       'data-areas-count',
       '0',
     )
+  })
+
+  it('refetches both layers with the quantized viewport on map move', async () => {
+    renderWithProviders(
+      <MemoryRouter initialEntries={['/en/situation']}>
+        <SituationPage />
+      </MemoryRouter>,
+    )
+
+    await waitFor(() =>
+      expect(screen.getByTestId('situation-map')).toHaveAttribute(
+        'data-areas-count',
+        '1',
+      ),
+    )
+    expect(areasRequests.at(-1)?.searchParams.get('zoom')).toBe('6')
+    expect(sosRequestsLog.at(-1)?.searchParams.get('zoom')).toBe('6')
+
+    fireEvent.click(screen.getByTestId('emit-viewport'))
+
+    await waitFor(() =>
+      expect(areasRequests.at(-1)?.searchParams.get('bbox')).toBe(
+        '91,26,93,27.5',
+      ),
+    )
+    expect(areasRequests.at(-1)?.searchParams.get('zoom')).toBe('12')
+    expect(sosRequestsLog.at(-1)?.searchParams.get('bbox')).toBe(
+      '91,26,93,27.5',
+    )
+    expect(sosRequestsLog.at(-1)?.searchParams.get('zoom')).toBe('12')
+  })
+
+  it('shows a zoom-in notice for layers the backend truncated', async () => {
+    useSuccessfulAreasHandler(0, true)
+    useSuccessfulSosHandler(true)
+
+    renderWithProviders(
+      <MemoryRouter initialEntries={['/en/situation']}>
+        <SituationPage />
+      </MemoryRouter>,
+    )
+
+    await waitFor(() =>
+      expect(screen.getByTestId('situation-map')).toHaveAttribute(
+        'data-areas-count',
+        '1',
+      ),
+    )
+    expect(screen.getByTestId('situation-map')).toHaveAttribute(
+      'data-sos-count',
+      '2',
+    )
+    expect(
+      screen.getAllByText('Some results are not shown. Zoom in to see more.'),
+    ).toHaveLength(2)
   })
 })

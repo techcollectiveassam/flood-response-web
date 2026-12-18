@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { situationAreaSchema } from './situation-feed'
+import { situationAreaSchema } from './situation-areas'
 
 const baseArea = {
   id: 'e4b9ea58-d9c8-4739-9e12-a32273c14884',

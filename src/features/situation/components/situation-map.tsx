@@ -9,15 +9,25 @@ import type {
 import { setWorkerUrl } from 'maplibre-gl'
 import workerUrl from 'maplibre-gl/dist/maplibre-gl-worker.mjs?worker&url'
 import 'maplibre-gl/dist/maplibre-gl.css'
-import { useMemo, useState } from 'react'
+import { useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Layer, Map, NavigationControl, Source } from 'react-map-gl/maplibre'
-import type { SosMapFeature } from '../api/get-sos-requests'
-import type { SituationArea } from '../api/situation-feed'
+import {
+  Layer,
+  Map,
+  NavigationControl,
+  Popup,
+  Source,
+} from 'react-map-gl/maplibre'
+import type { MapLayerMouseEvent, MapRef } from 'react-map-gl/maplibre'
+import type { TranslationKey } from '@/lib/i18n/catalog'
+import type { SosMapBbox, SosMapFeature } from '../api/get-sos-requests'
+import type { SituationArea } from '../api/situation-areas'
 import { SituationLayerControl } from './situation-layer-control'
 import { SituationLegend } from './situation-legend'
 import { initialMapView, mapStyleUrl } from '../config/map'
 import { statusColors } from '../config/colors'
+import { resolveMapClick } from '../utils/map-click'
+import type { MapClickAction } from '../utils/map-click'
 import {
   toAreaFeatureCollection,
   toSosRequestFeatureCollection,
@@ -121,9 +131,52 @@ const sosClusterLabelPaint: SymbolLayerSpecification['paint'] = {
   'text-color': '#ffffff',
 }
 
+const severityLabelKeys: Record<SituationArea['severity'], TranslationKey> = {
+  critical: 'affectedArea.situation.severity.critical.title',
+  high: 'situation.legend.high',
+  medium: 'situation.legend.medium',
+  low: 'situation.legend.low',
+  unknown: 'situation.legend.unknown',
+}
+
+const verificationLabelKeys: Record<
+  SituationArea['verificationStatus'],
+  TranslationKey
+> = {
+  reported: 'situation.verification.reported',
+  investigating: 'situation.verification.investigating',
+  verified: 'situation.verification.verified',
+  disputed: 'situation.verification.disputed',
+  resolved: 'situation.verification.resolved',
+}
+
+const sosStatusLabelKeys: Record<
+  'reported' | 'active' | 'resolved',
+  TranslationKey
+> = {
+  reported: 'situation.status.reported',
+  active: 'situation.status.active',
+  resolved: 'situation.status.resolved',
+}
+
+const interactiveLayerIds = [
+  'situation-areas-fill',
+  'situation-areas-points',
+  'situation-sos-requests-clusters',
+  'situation-sos-requests-cluster-labels',
+  'situation-sos-requests-points',
+]
+
+export type SituationViewport = {
+  bbox: SosMapBbox
+  zoom: number
+}
+
 type SituationMapProps = {
   areas: SituationArea[]
   sosRequests: SosMapFeature[]
+  /** Called with the raw camera bounds/zoom when map movement ends. */
+  onViewportChange?: (viewport: SituationViewport) => void
 }
 
 type MapCamera = {
@@ -134,7 +187,11 @@ type MapCamera = {
   pitch: number
 }
 
-export function SituationMap({ areas, sosRequests }: SituationMapProps) {
+export function SituationMap({
+  areas,
+  sosRequests,
+  onViewportChange,
+}: SituationMapProps) {
   const { t, i18n } = useTranslation()
   const [showAreas, setShowAreas] = useState(true)
   const [showSosRequests, setShowSosRequests] = useState(true)
@@ -143,6 +200,9 @@ export function SituationMap({ areas, sosRequests }: SituationMapProps) {
     bearing: 0,
     pitch: 0,
   })
+  const mapRef = useRef<MapRef>(null)
+  const [selectedFeature, setSelectedFeature] =
+    useState<MapClickAction | null>(null)
 
   // MapLibre reads control labels from its own locale table, not react-i18next.
   const mapLocale = useMemo(
@@ -163,15 +223,68 @@ export function SituationMap({ areas, sosRequests }: SituationMapProps) {
     [sosRequests],
   )
 
+  const handleMapClick = (event: MapLayerMouseEvent) => {
+    const feature = event.features?.[0]
+
+    if (!feature) {
+      setSelectedFeature(null)
+      return
+    }
+
+    const action = resolveMapClick(feature.properties, event.lngLat)
+
+    if (!action) {
+      setSelectedFeature(null)
+      return
+    }
+
+    if (action.type === 'cluster') {
+      // Zoom toward the cluster; the resulting move-end refetches the
+      // new viewport, eventually switching clusters to points.
+      setSelectedFeature(null)
+      mapRef.current?.easeTo({
+        center: [action.longitude, action.latitude],
+        zoom: Math.min(22, (mapRef.current?.getZoom() ?? 0) + 2),
+      })
+      return
+    }
+
+    setSelectedFeature(action)
+  }
+
+  const handleAreasChange = (visible: boolean) => {
+    setShowAreas(visible)
+    setSelectedFeature(null)
+  }
+
+  const handleSosRequestsChange = (visible: boolean) => {
+    setShowSosRequests(visible)
+    setSelectedFeature(null)
+  }
+
   return (
     <div className="relative h-[70svh] min-h-[420px] w-full overflow-hidden rounded-2xl border border-border">
       <Map
+        ref={mapRef}
         key={i18n.language}
         locale={mapLocale}
         initialViewState={initialViewState}
+        interactiveLayerIds={interactiveLayerIds}
+        onClick={handleMapClick}
         onMoveEnd={(event) => {
           const { longitude, latitude, zoom, bearing, pitch } = event.viewState
           setInitialViewState({ longitude, latitude, zoom, bearing, pitch })
+
+          const bounds = event.target.getBounds()
+          onViewportChange?.({
+            bbox: {
+              west: bounds.getWest(),
+              south: bounds.getSouth(),
+              east: bounds.getEast(),
+              north: bounds.getNorth(),
+            },
+            zoom,
+          })
         }}
         mapStyle={mapStyleUrl}
         style={{ width: '100%', height: '100%' }}
@@ -231,14 +344,56 @@ export function SituationMap({ areas, sosRequests }: SituationMapProps) {
           />
         </Source>
 
+        {selectedFeature && selectedFeature.type !== 'cluster' && (
+          <Popup
+            longitude={selectedFeature.longitude}
+            latitude={selectedFeature.latitude}
+            offset={12}
+            closeOnClick={false}
+            onClose={() => setSelectedFeature(null)}
+          >
+            <div className="min-w-36 space-y-1 text-sm text-foreground">
+              {selectedFeature.type === 'area' ? (
+                <>
+                  <p className="font-semibold">
+                    {t('situation.legend.affectedArea')}
+                  </p>
+                  <p>
+                    {t('affectedArea.situation.severity.label')}:{' '}
+                    {t(severityLabelKeys[selectedFeature.severity])}
+                  </p>
+                  <p>
+                    {t(verificationLabelKeys[selectedFeature.verificationStatus])}
+                  </p>
+                  <p>
+                    {t('situation.popup.reports', {
+                      count: selectedFeature.reportCount,
+                    })}
+                  </p>
+                </>
+              ) : (
+                <>
+                  <p className="font-semibold">{t('situation.legend.sos')}</p>
+                  <p>{t(sosStatusLabelKeys[selectedFeature.status])}</p>
+                  <p>
+                    {t('situation.popup.reports', {
+                      count: selectedFeature.reportCount,
+                    })}
+                  </p>
+                </>
+              )}
+            </div>
+          </Popup>
+        )}
+
         <NavigationControl position="top-right" />
       </Map>
 
       <SituationLayerControl
         showAreas={showAreas}
         showSosRequests={showSosRequests}
-        onAreasChange={setShowAreas}
-        onSosRequestsChange={setShowSosRequests}
+        onAreasChange={handleAreasChange}
+        onSosRequestsChange={handleSosRequestsChange}
       />
 
       <SituationLegend />

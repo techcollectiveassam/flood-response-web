@@ -1,11 +1,16 @@
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { http, HttpResponse } from 'msw'
+import { createElement, type ReactNode } from 'react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { API_ERROR_CODES, ApiError } from '@/lib/api-error'
+import { SITUATION_AFFECTED_AREAS_MAP_QUERY_KEY } from '@/lib/query-keys'
 import { server } from '@/testing/mocks/server'
+import { act, renderHook, waitFor } from '@/testing/test-utils'
 import type { ReportDraft } from '../types/report-draft'
 import {
   buildAffectedAreaReportPayload,
   createAffectedAreaReport,
+  useCreateAffectedAreaReport,
 } from './create-affected-area-report'
 
 const DISASTER_REF_ID = '3f2a9c1e-7b4d-4e2a-9c1e-5d6f7a8b9c0d'
@@ -322,5 +327,49 @@ describe('createAffectedAreaReport', () => {
         code: API_ERROR_CODES.VALIDATION,
       },
     )
+  })
+})
+
+describe('useCreateAffectedAreaReport', () => {
+  beforeEach(() => {
+    vi.stubEnv('VITE_DISASTER_REF_ID', DISASTER_REF_ID)
+  })
+
+  afterEach(() => {
+    vi.unstubAllEnvs()
+  })
+
+  it('invalidates the public map affected-area queries on success', async () => {
+    const queryClient = new QueryClient({
+      defaultOptions: {
+        queries: { retry: false },
+        mutations: { retry: false },
+      },
+    })
+    const invalidateSpy = vi.spyOn(queryClient, 'invalidateQueries')
+    const wrapper = ({ children }: { children: ReactNode }) =>
+      createElement(QueryClientProvider, { client: queryClient }, children)
+
+    server.use(
+      http.post('*/api/v1/affected-areas', () =>
+        HttpResponse.json(
+          { data: createdAffectedAreaFixture },
+          { status: 201 },
+        ),
+      ),
+    )
+
+    const { result } = renderHook(() => useCreateAffectedAreaReport(), {
+      wrapper,
+    })
+
+    act(() => {
+      result.current.mutate(createDraft())
+    })
+
+    await waitFor(() => expect(result.current.isSuccess).toBe(true))
+    expect(invalidateSpy).toHaveBeenCalledWith({
+      queryKey: SITUATION_AFFECTED_AREAS_MAP_QUERY_KEY,
+    })
   })
 })
