@@ -43,6 +43,8 @@ export function MobileHeader({ onMenuClick, isMenuOpen = false }: MobileHeaderPr
           </p>
         </Link>
 
+        {/* <LanguagePopover className="ml-2" /> */}
+
         <a
           href="#"
           className="ml-auto inline-flex min-h-10 shrink-0 items-center gap-1.5 rounded-lg bg-success-soft px-2.5 text-xs font-medium text-success-text transition-colors hover:bg-success/15 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50"

@@ -28,6 +28,7 @@ export function DesktopHeader() {
 
         <div className="ml-auto flex items-center gap-2">
           <LanguageSwitcher variant="segmented" />
+          {/* <LanguagePopover className="ml-2" /> */}
           <DesktopHeaderNav items={desktopHeaderNavItems} />
         </div>
       </div>
