@@ -3,6 +3,7 @@ import type { SituationArea } from '../api/situation-areas'
 export type MapClickAction =
   | {
       type: 'area'
+      id?: string
       longitude: number
       latitude: number
       severity: SituationArea['severity']
@@ -13,6 +14,9 @@ export type MapClickAction =
       type: 'sos'
       longitude: number
       latitude: number
+      sourceLongitude?: number
+      sourceLatitude?: number
+      createdAt?: string
       status: 'reported' | 'active' | 'resolved'
       reportCount: number
     }
@@ -66,7 +70,22 @@ export function resolveMapClick(
     if (!status || reportCount === null) {
       return null
     }
-    return { type: 'sos', longitude: lng, latitude: lat, status, reportCount }
+    const sourceLongitude = toFiniteNumber(properties.longitude)
+    const sourceLatitude = toFiniteNumber(properties.latitude)
+    const createdAt =
+      typeof properties.createdAt === 'string'
+        ? properties.createdAt
+        : undefined
+    return {
+      type: 'sos',
+      longitude: lng,
+      latitude: lat,
+      ...(sourceLongitude !== null ? { sourceLongitude } : {}),
+      ...(sourceLatitude !== null ? { sourceLatitude } : {}),
+      ...(createdAt !== undefined ? { createdAt } : {}),
+      status,
+      reportCount,
+    }
   }
 
   // Affected-area features carry severity/verificationStatus and have
@@ -82,6 +101,7 @@ export function resolveMapClick(
 
   return {
     type: 'area',
+    ...(typeof properties.id === 'string' ? { id: properties.id } : {}),
     longitude: lng,
     latitude: lat,
     severity,

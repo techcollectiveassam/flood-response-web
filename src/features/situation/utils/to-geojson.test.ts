@@ -23,6 +23,9 @@ describe('toSosRequestFeatureCollection', () => {
           count: 1,
           status: 'active',
           reportCount: 3,
+          longitude: 91.737,
+          latitude: 26.144,
+          createdAt: '2026-09-14T12:00:00Z',
         },
       },
     ])
@@ -47,6 +50,9 @@ describe('toSosRequestFeatureCollection', () => {
           count: 42,
           status: null,
           reportCount: 0,
+          longitude: null,
+          latitude: null,
+          createdAt: null,
         },
       },
     ])

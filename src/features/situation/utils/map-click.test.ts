@@ -14,13 +14,23 @@ describe('resolveMapClick', () => {
   it('resolves a SOS point click to a sos popup action', () => {
     expect(
       resolveMapClick(
-        { featureType: 'point', status: 'active', reportCount: 3 },
+        {
+          featureType: 'point',
+          status: 'active',
+          reportCount: 3,
+          longitude: 91.79,
+          latitude: 26.14,
+          createdAt: '2026-09-14T12:00:00Z',
+        },
         lngLat,
       ),
     ).toEqual({
       type: 'sos',
       longitude: 91.8,
       latitude: 26.15,
+      sourceLongitude: 91.79,
+      sourceLatitude: 26.14,
+      createdAt: '2026-09-14T12:00:00Z',
       status: 'active',
       reportCount: 3,
     })
@@ -71,6 +81,7 @@ describe('resolveMapClick', () => {
     expect(resolveMapClick(features.features[0]?.properties ?? {}, lngLat)).toEqual(
       {
         type: 'area',
+        id: '0dfedadf-789f-4fcc-ba63-10b5d37a1be6',
         longitude: 91.8,
         latitude: 26.15,
         severity: 'high',

@@ -195,6 +195,60 @@ type PopupSelection = {
   source: SituationArea[] | SosMapFeature[]
 }
 
+function resolveSelectedFeature(
+  selection: PopupSelection | null,
+  areas: SituationArea[],
+  sosRequests: SosMapFeature[],
+): Exclude<MapClickAction, { type: 'cluster' }> | null {
+  if (!selection) {
+    return null
+  }
+
+  const { feature } = selection
+
+  if (feature.type === 'area') {
+    if (feature.id) {
+      const liveArea = areas.find((area) => area.id === feature.id)
+      if (!liveArea) {
+        return null
+      }
+      return {
+        ...feature,
+        severity: liveArea.severity,
+        verificationStatus: liveArea.verificationStatus,
+        reportCount: liveArea.reportCount,
+      }
+    }
+
+    return selection.source === areas ? feature : null
+  }
+
+  if (
+    feature.createdAt !== undefined &&
+    feature.sourceLongitude !== undefined &&
+    feature.sourceLatitude !== undefined
+  ) {
+    const matches = sosRequests.filter(
+      (item): item is Extract<SosMapFeature, { type: 'point' }> =>
+        item.type === 'point' &&
+        item.createdAt === feature.createdAt &&
+        item.longitude === feature.sourceLongitude &&
+        item.latitude === feature.sourceLatitude,
+    )
+    if (matches.length !== 1) {
+      return null
+    }
+    const livePoint = matches[0]
+    return {
+      ...feature,
+      status: livePoint.status,
+      reportCount: livePoint.reportCount,
+    }
+  }
+
+  return selection.source === sosRequests ? feature : null
+}
+
 export function SituationMap({
   areas,
   sosRequests,
@@ -211,13 +265,9 @@ export function SituationMap({
   })
   const mapRef = useRef<MapRef>(null)
   const [selection, setSelection] = useState<PopupSelection | null>(null)
-  const selectedFeature = selection?.feature
+  const selectedFeature = resolveSelectedFeature(selection, areas, sosRequests)
 
-  // Click properties are a snapshot. Discard them when their layer data changes.
-  if (
-    selection &&
-    selection.source !== (selection.feature.type === 'area' ? areas : sosRequests)
-  ) {
+  if (selection && !selectedFeature) {
     setSelection(null)
   }
 

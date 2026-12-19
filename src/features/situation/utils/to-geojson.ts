@@ -14,6 +14,9 @@ type SosRequestProperties = {
   count: number
   status: 'reported' | 'active' | 'resolved' | null
   reportCount: number
+  longitude: number | null
+  latitude: number | null
+  createdAt: string | null
 }
 
 export function toAreaFeatureCollection(
@@ -73,12 +76,18 @@ export function toSosRequestFeatureCollection(
               count: sosRequest.count,
               status: null,
               reportCount: 0,
+              longitude: null,
+              latitude: null,
+              createdAt: null,
             }
           : {
               featureType: sosRequest.type,
               count: 1,
               status: sosRequest.status,
               reportCount: sosRequest.reportCount,
+              longitude: sosRequest.longitude,
+              latitude: sosRequest.latitude,
+              createdAt: sosRequest.createdAt,
             },
     })),
   }
