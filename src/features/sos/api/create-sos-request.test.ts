@@ -1,13 +1,20 @@
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
+import { http, HttpResponse } from 'msw'
+import { createElement, type ReactNode } from 'react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import {
   API_ERROR_CODES,
   LOCATION_UNAVAILABLE_ERROR_CODE,
   PERMISSION_DENIED_ERROR_CODE,
 } from '@/lib/api-error'
+import { SITUATION_SOS_MAP_QUERY_KEY } from '@/lib/query-keys'
+import { server } from '@/testing/mocks/server'
+import { act, renderHook, waitFor } from '@/testing/test-utils'
 import {
   buildCreateSosRequest,
   isLocationError,
   sosResponseSchema,
+  useCreateSosRequest,
 } from './create-sos-request'
 
 const DISASTER_REF_ID = '3f2a9c1e-7b4d-4e2a-9c1e-5d6f7a8b9c0d'
@@ -172,6 +179,56 @@ describe('sosResponseSchema', () => {
     expect(response.data.location).toEqual({
       latitude: 26.29,
       longitude: 91.8,
+    })
+  })
+})
+
+describe('useCreateSosRequest', () => {
+  beforeEach(() => {
+    vi.stubEnv('VITE_DISASTER_REF_ID', DISASTER_REF_ID)
+  })
+
+  afterEach(() => {
+    vi.unstubAllEnvs()
+  })
+
+  it('invalidates the public map SOS queries on success', async () => {
+    const queryClient = new QueryClient({
+      defaultOptions: {
+        queries: { retry: false },
+        mutations: { retry: false },
+      },
+    })
+    const invalidateSpy = vi.spyOn(queryClient, 'invalidateQueries')
+    const wrapper = ({ children }: { children: ReactNode }) =>
+      createElement(QueryClientProvider, { client: queryClient }, children)
+
+    server.use(
+      http.post('*/api/v1/sos', () =>
+        HttpResponse.json(
+          {
+            data: {
+              tracking_id: '123e4567-e89b-12d3-a456-426614174000',
+              status: 'reported',
+              report_count: 1,
+              created_at: '2026-11-13T00:00:00Z',
+              location: { latitude: 26.29, longitude: 91.8 },
+            },
+          },
+          { status: 201 },
+        ),
+      ),
+    )
+
+    const { result } = renderHook(() => useCreateSosRequest(), { wrapper })
+
+    act(() => {
+      result.current.mutate({ reporterMobile: '9876543210' })
+    })
+
+    await waitFor(() => expect(result.current.isSuccess).toBe(true))
+    expect(invalidateSpy).toHaveBeenCalledWith({
+      queryKey: SITUATION_SOS_MAP_QUERY_KEY,
     })
   })
 })

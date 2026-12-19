@@ -35,7 +35,7 @@ const polygonGeometrySchema = z.object({
   coordinates: z.array(linearRingSchema).min(1),
 })
 
-const areaGeometrySchema = z.discriminatedUnion('type', [
+export const situationAreaGeometrySchema = z.discriminatedUnion('type', [
   pointGeometrySchema,
   polygonGeometrySchema,
 ])
@@ -58,8 +58,10 @@ export const situationAreaSchema = z
     ]),
     reportCount: z.number().int().nonnegative(),
     location: pointSchema.optional(),
-    geometry: areaGeometrySchema.optional(),
-    createdAt: z.iso.datetime(),
+    geometry: situationAreaGeometrySchema.optional(),
+    // Optional because the public map API does not return created_at;
+    // the map only needs geometry/location for rendering.
+    createdAt: z.iso.datetime().optional(),
   })
   .refine(
     (area) => area.geometry !== undefined || area.location !== undefined,
@@ -69,20 +71,4 @@ export const situationAreaSchema = z
     },
   )
 
-export const sosRequestSchema = z.object({
-  id: z.string().uuid(),
-  status: z.enum(['reported', 'active', 'resolved', 'cancelled']),
-  reportCount: z.number().int().nonnegative(),
-  location: pointSchema,
-  createdAt: z.iso.datetime(),
-})
-
-export const situationFeedSchema = z.object({
-  generatedAt: z.iso.datetime(),
-  areas: z.array(situationAreaSchema),
-  sosRequests: z.array(sosRequestSchema),
-})
-
 export type SituationArea = z.infer<typeof situationAreaSchema>
-export type SosRequest = z.infer<typeof sosRequestSchema>
-export type SituationFeed = z.infer<typeof situationFeedSchema>

@@ -1,7 +1,8 @@
-import { useMutation } from '@tanstack/react-query'
+import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { z } from 'zod'
 import { getDisasterRefId } from '@/config/api'
 import { apiClient } from '@/lib/api-client'
+import { SITUATION_AFFECTED_AREAS_MAP_QUERY_KEY } from '@/lib/query-keys'
 import { API_ERROR_CODES, ApiError, normalizeApiError } from '@/lib/api-error'
 import type { ReportDraft, ReportSeverity } from '../types/report-draft'
 
@@ -236,5 +237,15 @@ export async function createAffectedAreaReport(
 }
 
 export function useCreateAffectedAreaReport() {
-  return useMutation({ mutationFn: createAffectedAreaReport })
+  const queryClient = useQueryClient()
+
+  return useMutation({
+    mutationFn: createAffectedAreaReport,
+    onSuccess: () => {
+      // Refresh any mounted public-map affected-area queries.
+      void queryClient.invalidateQueries({
+        queryKey: SITUATION_AFFECTED_AREAS_MAP_QUERY_KEY,
+      })
+    },
+  })
 }

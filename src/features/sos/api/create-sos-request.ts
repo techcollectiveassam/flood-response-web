@@ -1,4 +1,4 @@
-import { useMutation } from '@tanstack/react-query'
+import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { z } from 'zod'
 import { getDisasterRefId } from '@/config/api'
 import {
@@ -11,6 +11,7 @@ import {
 import type { ApiErrorLike } from '@/lib/api-error'
 import { apiClient } from '@/lib/api-client'
 import { normalizeDigits } from '@/lib/normalize-digits'
+import { SITUATION_SOS_MAP_QUERY_KEY } from '@/lib/query-keys'
 
 const MOBILE_PATTERN = /^\d{10}$/
 const GEOLOCATION_PERMISSION_DENIED = 1
@@ -174,5 +175,15 @@ export async function createSosRequest(
 }
 
 export function useCreateSosRequest() {
-  return useMutation({ mutationFn: createSosRequest })
+  const queryClient = useQueryClient()
+
+  return useMutation({
+    mutationFn: createSosRequest,
+    onSuccess: () => {
+      // Refresh any mounted public-map SOS queries (all viewports).
+      void queryClient.invalidateQueries({
+        queryKey: SITUATION_SOS_MAP_QUERY_KEY,
+      })
+    },
+  })
 }
