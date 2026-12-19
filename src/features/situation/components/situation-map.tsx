@@ -4,6 +4,7 @@ import type {
   FillLayerSpecification,
   FilterSpecification,
   LineLayerSpecification,
+  LngLatBounds,
   SymbolLayerSpecification,
 } from 'maplibre-gl'
 import { setWorkerUrl } from 'maplibre-gl'
@@ -223,6 +224,18 @@ export function SituationMap({
     [sosRequests],
   )
 
+  const reportViewport = (bounds: LngLatBounds, zoom: number) => {
+    onViewportChange?.({
+      bbox: {
+        west: bounds.getWest(),
+        south: bounds.getSouth(),
+        east: bounds.getEast(),
+        north: bounds.getNorth(),
+      },
+      zoom,
+    })
+  }
+
   const handleMapClick = (event: MapLayerMouseEvent) => {
     const feature = event.features?.[0]
 
@@ -271,20 +284,17 @@ export function SituationMap({
         initialViewState={initialViewState}
         interactiveLayerIds={interactiveLayerIds}
         onClick={handleMapClick}
+        onLoad={(event) => {
+          // Report the actual rendered bounds once on mount so the
+          // queries correct themselves to the configured/container
+          // viewport instead of staying on the seeded initial bbox.
+          reportViewport(event.target.getBounds(), event.target.getZoom())
+        }}
         onMoveEnd={(event) => {
           const { longitude, latitude, zoom, bearing, pitch } = event.viewState
           setInitialViewState({ longitude, latitude, zoom, bearing, pitch })
 
-          const bounds = event.target.getBounds()
-          onViewportChange?.({
-            bbox: {
-              west: bounds.getWest(),
-              south: bounds.getSouth(),
-              east: bounds.getEast(),
-              north: bounds.getNorth(),
-            },
-            zoom,
-          })
+          reportViewport(event.target.getBounds(), zoom)
         }}
         mapStyle={mapStyleUrl}
         style={{ width: '100%', height: '100%' }}

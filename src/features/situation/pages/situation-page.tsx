@@ -9,32 +9,23 @@ import { useGetSosRequests } from '../api/get-sos-requests'
 import { SituationLayerAlert } from '../components/situation-layer-alert'
 import { SituationMap } from '../components/situation-map'
 import type { SituationViewport } from '../components/situation-map'
-import { initialMapView } from '../config/map'
 import { quantizeBbox } from '../utils/quantize-bbox'
-
-const INITIAL_MAP_BBOX = {
-  west: 89.5,
-  south: 24.5,
-  east: 96.5,
-  north: 29.5,
-} as const
 
 export function SituationPage() {
   const { t } = useTranslation()
   const { language } = useLanguage()
 
-  // The viewport the queries are scoped to. Starts at the configured
-  // initial map view; the map reports raw camera bounds on move-end
-  // and we quantize them here so small pans reuse the same cache keys.
-  const [viewport, setViewport] = useState<SituationViewport>(() => ({
-    bbox: INITIAL_MAP_BBOX,
-    zoom: Math.floor(initialMapView.zoom),
-  }))
+  // The viewport the queries are scoped to, taken from the map's actual
+  // camera bounds once the map reports them (null disables the queries
+  // until then). The map reports raw bounds on load and move-end; we
+  // quantize them here so small pans reuse the same cache keys.
+  const [viewport, setViewport] = useState<SituationViewport | null>(null)
 
   const handleViewportChange = (next: SituationViewport) => {
+    const zoom = Math.min(22, Math.max(0, Math.floor(next.zoom)))
     setViewport({
-      bbox: quantizeBbox(next.bbox),
-      zoom: Math.min(22, Math.max(0, Math.floor(next.zoom))),
+      bbox: quantizeBbox(next.bbox, zoom),
+      zoom,
     })
   }
 
@@ -66,7 +57,7 @@ export function SituationPage() {
         errorMessage={areasErrorMessage}
         isPending={areasQuery.isPending}
         isTruncated={areasQuery.data?.meta.truncated ?? false}
-        loadingText={`${t('situation.legend.affectedArea')}: ${t('common.loading')}`}
+        layerLabel={t('situation.legend.affectedArea')}
         onRetry={() => void areasQuery.refetch()}
       />
 
@@ -74,7 +65,7 @@ export function SituationPage() {
         errorMessage={sosErrorMessage}
         isPending={sosQuery.isPending}
         isTruncated={sosQuery.data?.meta.truncated ?? false}
-        loadingText={`${t('situation.legend.sos')}: ${t('common.loading')}`}
+        layerLabel={t('situation.legend.sos')}
         onRetry={() => void sosQuery.refetch()}
       />
 

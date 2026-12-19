@@ -6,6 +6,7 @@ type AreaProperties = {
   id: string
   severity: SituationArea['severity']
   verificationStatus: SituationArea['verificationStatus']
+  reportCount: number
 }
 
 type SosRequestProperties = {
@@ -46,6 +47,7 @@ export function toAreaFeatureCollection(
             id: area.id,
             severity: area.severity,
             verificationStatus: area.verificationStatus,
+            reportCount: area.reportCount,
           },
         },
       ]

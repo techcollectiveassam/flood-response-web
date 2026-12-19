@@ -31,6 +31,15 @@ describe('quantizeBbox', () => {
     expect(second).toEqual(first)
   })
 
+  it('uses a finer grid at high zoom instead of the 0.5 degree cell', () => {
+    expect(
+      quantizeBbox(
+        { west: 91.32, south: 26.11, east: 92.83, north: 27.19 },
+        13,
+      ),
+    ).toEqual({ west: 91.3, south: 26.1, east: 92.85, north: 27.2 })
+  })
+
   it('clamps bounds to valid longitude and latitude ranges', () => {
     expect(
       quantizeBbox({ west: -179.8, south: -89.8, east: 179.8, north: 89.8 }),

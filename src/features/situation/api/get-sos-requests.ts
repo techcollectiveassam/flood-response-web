@@ -1,4 +1,4 @@
-import { keepPreviousData, useQuery } from '@tanstack/react-query'
+import { keepPreviousData, skipToken, useQuery } from '@tanstack/react-query'
 import { z } from 'zod'
 import { getDisasterRefId } from '@/config/api'
 import { API_ERROR_CODES, ApiError, normalizeApiError } from '@/lib/api-error'
@@ -91,7 +91,7 @@ const getSosRequestsParamsSchema = z.object({
 })
 
 export const sosMapKeys = {
-  list: (params: GetSosRequestsParams) =>
+  list: (params: GetSosRequestsParams | null) =>
     [...SITUATION_SOS_MAP_QUERY_KEY, params] as const,
 }
 
@@ -131,10 +131,14 @@ export async function getSosRequests(
   }
 }
 
-export function useGetSosRequests(params: GetSosRequestsParams) {
+// Null params mean the map has not reported its viewport yet: skip the
+// request instead of fetching a guessed bbox and refetching on load.
+export function useGetSosRequests(params: GetSosRequestsParams | null) {
   return useQuery({
     queryKey: sosMapKeys.list(params),
-    queryFn: ({ signal }) => getSosRequests(params, signal),
+    queryFn: params
+      ? ({ signal }) => getSosRequests(params, signal)
+      : skipToken,
     // Keep showing the previous viewport's features while the new
     // viewport loads, instead of flashing an empty layer.
     placeholderData: keepPreviousData,

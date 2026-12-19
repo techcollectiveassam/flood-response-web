@@ -1,4 +1,4 @@
-import { keepPreviousData, useQuery } from '@tanstack/react-query'
+import { keepPreviousData, skipToken, useQuery } from '@tanstack/react-query'
 import { z } from 'zod'
 import { getDisasterRefId } from '@/config/api'
 import { API_ERROR_CODES, ApiError, normalizeApiError } from '@/lib/api-error'
@@ -93,7 +93,7 @@ const getAffectedAreasParamsSchema = z.object({
 })
 
 export const affectedAreaMapKeys = {
-  list: (params: GetAffectedAreasParams) =>
+  list: (params: GetAffectedAreasParams | null) =>
     [...SITUATION_AFFECTED_AREAS_MAP_QUERY_KEY, params] as const,
 }
 
@@ -134,10 +134,14 @@ export async function getAffectedAreas(
   }
 }
 
-export function useGetAffectedAreas(params: GetAffectedAreasParams) {
+// Null params mean the map has not reported its viewport yet: skip the
+// request instead of fetching a guessed bbox and refetching on load.
+export function useGetAffectedAreas(params: GetAffectedAreasParams | null) {
   return useQuery({
     queryKey: affectedAreaMapKeys.list(params),
-    queryFn: ({ signal }) => getAffectedAreas(params, signal),
+    queryFn: params
+      ? ({ signal }) => getAffectedAreas(params, signal)
+      : skipToken,
     // Keep showing the previous viewport's areas while the new
     // viewport loads, instead of flashing an empty layer.
     placeholderData: keepPreviousData,

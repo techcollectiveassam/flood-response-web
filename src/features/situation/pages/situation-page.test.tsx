@@ -1,5 +1,6 @@
 import { MemoryRouter } from 'react-router'
 import { delay, http, HttpResponse } from 'msw'
+import { useEffect, useRef } from 'react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { server } from '@/testing/mocks/server'
 import {
@@ -10,6 +11,13 @@ import {
   within,
 } from '@/testing/test-utils'
 import { SituationPage } from './situation-page'
+
+// Bounds the mock map reports once on load, mirroring MapLibre's onLoad.
+// Quantizes at zoom 6 (0.5 degree cells) to 89.5,23,95.5,30.5.
+const reportedViewport = {
+  bbox: { west: 89.9, south: 23.1, east: 95.4, north: 30.2 },
+  zoom: 6.6,
+}
 
 vi.mock('../components/situation-map', () => ({
   SituationMap: ({
@@ -23,28 +31,39 @@ vi.mock('../components/situation-map', () => ({
       bbox: { west: number; south: number; east: number; north: number }
       zoom: number
     }) => void
-  }) => (
-    <div>
-      <div
-        data-testid="situation-map"
-        data-areas-count={areas?.length ?? 0}
-        data-sos-count={sosRequests?.length ?? 0}
-        data-sos-first-type={sosRequests?.[0]?.type ?? ''}
-      />
-      <button
-        type="button"
-        data-testid="emit-viewport"
-        onClick={() =>
-          onViewportChange?.({
-            bbox: { west: 91.3, south: 26.1, east: 92.8, north: 27.2 },
-            zoom: 12.7,
-          })
-        }
-      >
-        Emit viewport
-      </button>
-    </div>
-  ),
+  }) => {
+    const reported = useRef(false)
+    useEffect(() => {
+      if (reported.current) {
+        return
+      }
+      reported.current = true
+      onViewportChange?.(reportedViewport)
+    }, [onViewportChange])
+
+    return (
+      <div>
+        <div
+          data-testid="situation-map"
+          data-areas-count={areas?.length ?? 0}
+          data-sos-count={sosRequests?.length ?? 0}
+          data-sos-first-type={sosRequests?.[0]?.type ?? ''}
+        />
+        <button
+          type="button"
+          data-testid="emit-viewport"
+          onClick={() =>
+            onViewportChange?.({
+              bbox: { west: 91.3, south: 26.1, east: 92.8, north: 27.2 },
+              zoom: 12.7,
+            })
+          }
+        >
+          Emit viewport
+        </button>
+      </div>
+    )
+  },
 }))
 
 let areasRequests: URL[] = []
@@ -208,7 +227,7 @@ describe('SituationPage', () => {
       'The server encountered an error. Please try again later.',
     )
     expect(
-      screen.getByRole('button', { name: 'Reload' }),
+      screen.getByRole('button', { name: 'SOS request: Reload' }),
     ).toBeInTheDocument()
     expect(screen.getByTestId('situation-map')).toBeInTheDocument()
   })
@@ -258,7 +277,7 @@ describe('SituationPage', () => {
       'The server encountered an error. Please try again later.',
     )
     expect(
-      screen.getByRole('button', { name: 'Reload' }),
+      screen.getByRole('button', { name: 'Affected area: Reload' }),
     ).toBeInTheDocument()
 
     await waitFor(() =>
@@ -286,19 +305,27 @@ describe('SituationPage', () => {
         '1',
       ),
     )
-    expect(areasRequests.at(-1)?.searchParams.get('zoom')).toBe('6')
-    expect(sosRequestsLog.at(-1)?.searchParams.get('zoom')).toBe('6')
+    expect(areasRequests).toHaveLength(1)
+    expect(sosRequestsLog).toHaveLength(1)
+    expect(areasRequests[0]?.searchParams.get('bbox')).toBe(
+      '89.5,23,95.5,30.5',
+    )
+    expect(areasRequests[0]?.searchParams.get('zoom')).toBe('6')
+    expect(sosRequestsLog[0]?.searchParams.get('bbox')).toBe(
+      '89.5,23,95.5,30.5',
+    )
+    expect(sosRequestsLog[0]?.searchParams.get('zoom')).toBe('6')
 
     fireEvent.click(screen.getByTestId('emit-viewport'))
 
     await waitFor(() =>
       expect(areasRequests.at(-1)?.searchParams.get('bbox')).toBe(
-        '91,26,93,27.5',
+        '91.3,26.1,92.8,27.2',
       ),
     )
     expect(areasRequests.at(-1)?.searchParams.get('zoom')).toBe('12')
     expect(sosRequestsLog.at(-1)?.searchParams.get('bbox')).toBe(
-      '91,26,93,27.5',
+      '91.3,26.1,92.8,27.2',
     )
     expect(sosRequestsLog.at(-1)?.searchParams.get('zoom')).toBe('12')
   })
@@ -324,7 +351,14 @@ describe('SituationPage', () => {
       '2',
     )
     expect(
-      screen.getAllByText('Some results are not shown. Zoom in to see more.'),
-    ).toHaveLength(2)
+      screen.getByText(
+        'Affected area: Some results are not shown. Zoom in to see more.',
+      ),
+    ).toBeInTheDocument()
+    expect(
+      screen.getByText(
+        'SOS request: Some results are not shown. Zoom in to see more.',
+      ),
+    ).toBeInTheDocument()
   })
 })
