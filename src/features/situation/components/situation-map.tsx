@@ -21,6 +21,8 @@ import {
 } from 'react-map-gl/maplibre'
 import type { MapLayerMouseEvent, MapRef } from 'react-map-gl/maplibre'
 import type { TranslationKey } from '@/lib/i18n/catalog'
+import { resolveLanguage } from '@/lib/i18n/config'
+import { formatNumber } from '@/lib/i18n/formatters'
 import type { SosMapBbox, SosMapFeature } from '../api/get-sos-requests'
 import type { SituationArea } from '../api/situation-areas'
 import { SituationLayerControl } from './situation-layer-control'
@@ -188,12 +190,18 @@ type MapCamera = {
   pitch: number
 }
 
+type PopupSelection = {
+  feature: Exclude<MapClickAction, { type: 'cluster' }>
+  source: SituationArea[] | SosMapFeature[]
+}
+
 export function SituationMap({
   areas,
   sosRequests,
   onViewportChange,
 }: SituationMapProps) {
   const { t, i18n } = useTranslation()
+  const language = resolveLanguage(i18n.resolvedLanguage ?? i18n.language)
   const [showAreas, setShowAreas] = useState(true)
   const [showSosRequests, setShowSosRequests] = useState(true)
   const [initialViewState, setInitialViewState] = useState<MapCamera>({
@@ -202,8 +210,16 @@ export function SituationMap({
     pitch: 0,
   })
   const mapRef = useRef<MapRef>(null)
-  const [selectedFeature, setSelectedFeature] =
-    useState<MapClickAction | null>(null)
+  const [selection, setSelection] = useState<PopupSelection | null>(null)
+  const selectedFeature = selection?.feature
+
+  // Click properties are a snapshot. Discard them when their layer data changes.
+  if (
+    selection &&
+    selection.source !== (selection.feature.type === 'area' ? areas : sosRequests)
+  ) {
+    setSelection(null)
+  }
 
   // MapLibre reads control labels from its own locale table, not react-i18next.
   const mapLocale = useMemo(
@@ -240,21 +256,21 @@ export function SituationMap({
     const feature = event.features?.[0]
 
     if (!feature) {
-      setSelectedFeature(null)
+      setSelection(null)
       return
     }
 
     const action = resolveMapClick(feature.properties, event.lngLat)
 
     if (!action) {
-      setSelectedFeature(null)
+      setSelection(null)
       return
     }
 
     if (action.type === 'cluster') {
       // Zoom toward the cluster; the resulting move-end refetches the
       // new viewport, eventually switching clusters to points.
-      setSelectedFeature(null)
+      setSelection(null)
       mapRef.current?.easeTo({
         center: [action.longitude, action.latitude],
         zoom: Math.min(22, (mapRef.current?.getZoom() ?? 0) + 2),
@@ -262,17 +278,20 @@ export function SituationMap({
       return
     }
 
-    setSelectedFeature(action)
+    setSelection({
+      feature: action,
+      source: action.type === 'area' ? areas : sosRequests,
+    })
   }
 
   const handleAreasChange = (visible: boolean) => {
     setShowAreas(visible)
-    setSelectedFeature(null)
+    setSelection(null)
   }
 
   const handleSosRequestsChange = (visible: boolean) => {
     setShowSosRequests(visible)
-    setSelectedFeature(null)
+    setSelection(null)
   }
 
   return (
@@ -354,13 +373,13 @@ export function SituationMap({
           />
         </Source>
 
-        {selectedFeature && selectedFeature.type !== 'cluster' && (
+        {selectedFeature && (
           <Popup
             longitude={selectedFeature.longitude}
             latitude={selectedFeature.latitude}
             offset={12}
             closeOnClick={false}
-            onClose={() => setSelectedFeature(null)}
+            onClose={() => setSelection(null)}
           >
             <div className="min-w-36 space-y-1 text-sm text-foreground">
               {selectedFeature.type === 'area' ? (
@@ -375,23 +394,20 @@ export function SituationMap({
                   <p>
                     {t(verificationLabelKeys[selectedFeature.verificationStatus])}
                   </p>
-                  <p>
-                    {t('situation.popup.reports', {
-                      count: selectedFeature.reportCount,
-                    })}
-                  </p>
                 </>
               ) : (
                 <>
                   <p className="font-semibold">{t('situation.legend.sos')}</p>
                   <p>{t(sosStatusLabelKeys[selectedFeature.status])}</p>
-                  <p>
-                    {t('situation.popup.reports', {
-                      count: selectedFeature.reportCount,
-                    })}
-                  </p>
                 </>
               )}
+              <p>
+                {t('situation.popup.reports', {
+                  count: formatNumber(selectedFeature.reportCount, language, {
+                    useGrouping: false,
+                  }),
+                })}
+              </p>
             </div>
           </Popup>
         )}
