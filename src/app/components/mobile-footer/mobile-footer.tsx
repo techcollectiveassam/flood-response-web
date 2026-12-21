@@ -37,12 +37,6 @@ export function MobileFooter() {
 
             <div className="flex flex-col gap-3 pb-2 pt-1">
               <p className="text-xs leading-relaxed text-muted-foreground">
-                {t('footer.description')}
-              </p>
-              <p className="text-xs leading-relaxed text-muted-foreground">
-                {t('footer.verificationBody')}
-              </p>
-              <p className="text-xs leading-relaxed text-muted-foreground">
                 {t('footer.privacyNotice')}
               </p>
             </div>
