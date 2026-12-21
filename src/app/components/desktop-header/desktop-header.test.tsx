@@ -35,6 +35,41 @@ describe('DesktopHeader', () => {
     })
   })
 
+  it('opens the language popover and switches locale on selection', async () => {
+    const user = userEvent.setup()
+    const router = renderHeader('/en/sos/new')
+
+    const trigger = screen.getByRole('button', { name: /English/i })
+    expect(trigger).toHaveAttribute('aria-expanded', 'false')
+    // Segmented switcher is hidden: language names are not rendered until opened.
+    expect(screen.queryByRole('button', { name: 'অসমীয়া' })).not.toBeInTheDocument()
+
+    await user.click(trigger)
+    await user.click(screen.getByRole('button', { name: 'অসমীয়া' }))
+
+    await waitFor(() => {
+      expect(router.state.location.pathname).toBe('/as/sos/new')
+    })
+  })
+
+  it('shows Live Map, Volunteer, Report Flood and SOS actions in order', () => {
+    renderHeader('/en/faq')
+
+    const links = screen.getAllByRole('link')
+    expect(links.map((link) => link.textContent)).toEqual([
+      'Flood Watch',
+      'Live MapLive',
+      'Volunteer',
+      'Report Flood',
+      'SOS',
+    ])
+    expect(links[1]).toHaveAttribute('href', '/en/situation')
+    expect(links[2]).toHaveAttribute('href', '#')
+    expect(links[2]).not.toHaveAttribute('aria-current')
+    expect(links[3]).toHaveAttribute('href', '/en/report-flood')
+    expect(links[4]).toHaveAttribute('href', '/en/sos/new')
+  })
+
   it('links the brand to home in the current language', async () => {
     await i18n.changeLanguage('hi')
     renderHeader('/hi/sos/new')

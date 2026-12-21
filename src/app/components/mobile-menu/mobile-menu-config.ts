@@ -1,6 +1,7 @@
 import {
   BriefcaseMedical,
   Building2,
+  Map,
   MapPin,
   Monitor,
   Siren,
@@ -9,10 +10,15 @@ import {
 import type { LucideIcon } from 'lucide-react'
 import type { TranslationKey } from '@/lib/i18n/catalog'
 
+export type MobileMenuItemVariant = 'primary' | 'warning' | 'danger'
+
 export type MobileMenuItem = {
   labelKey: TranslationKey
   icon: LucideIcon
   to: string
+  variant?: MobileMenuItemVariant
+  badge?: 'live'
+  hideOnPaths?: readonly string[]
 }
 
 export type MobileMenuGroup = {
@@ -27,9 +33,18 @@ export const mobileMenuGroups: MobileMenuGroup[] = [
     titleKey: 'mobileMenu.group.citizen',
     items: [
       {
+        labelKey: 'header.liveMap',
+        icon: Map,
+        to: '/situation',
+        variant: 'primary',
+        badge: 'live',
+      },
+      {
         labelKey: 'mobileMenu.item.reportFloodedArea',
         icon: MapPin,
         to: '/report-flood',
+        variant: 'warning',
+        hideOnPaths: ['/report-flood'],
       },
       {
         labelKey: 'mobileMenu.item.requestRelief',
@@ -40,6 +55,8 @@ export const mobileMenuGroups: MobileMenuGroup[] = [
         labelKey: 'mobileMenu.item.emergencySos',
         icon: Siren,
         to: '/sos/new',
+        variant: 'danger',
+        hideOnPaths: ['/', '/sos'],
       },
     ],
   },

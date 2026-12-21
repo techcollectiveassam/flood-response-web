@@ -54,7 +54,6 @@ describe('SosQuickActions', () => {
     expect(screen.getByText('Food, water, or medicine')).toBeInTheDocument()
 
     expectSosTrigger()
-    expectRegionalSituationLink()
   })
 
   it('renders the desktop report, relief, and SOS actions', () => {

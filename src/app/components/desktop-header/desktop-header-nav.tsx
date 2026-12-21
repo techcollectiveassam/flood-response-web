@@ -1,10 +1,11 @@
 import type { DesktopHeaderNavItem } from './desktop-header-nav-config'
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router'
-import { useIsActivePath } from '@/hooks/use-is-active-path'
+import { useIsActiveAnyPath, useIsActivePath } from '@/hooks/use-is-active-path'
 import { useLanguage } from '@/hooks/use-language'
 import { buildLocalizedPath } from '@/lib/i18n/locale-segment'
 import { cn } from '@/lib/utils'
+import { LiveBadge } from '@/app/components/live-badge'
 
 type DesktopHeaderNavProps = {
   items: DesktopHeaderNavItem[]
@@ -15,12 +16,20 @@ function navLinkVariantClassName(
   item: DesktopHeaderNavItem,
   isActive: boolean,
 ): string {
-  if (item.variant === 'emergency') {
-    return 'bg-destructive-soft font-semibold text-destructive hover:bg-destructive/15'
+  if (item.variant === 'danger') {
+    return 'bg-emergency font-bold text-emergency-foreground shadow-sm hover:bg-emergency-hover'
   }
 
-  if (item.variant === 'success') {
-    return 'bg-success-soft font-medium text-success-text hover:bg-success/15'
+  if (item.variant === 'primary') {
+    return 'bg-primary font-medium text-primary-foreground shadow-sm hover:bg-primary-hover'
+  }
+
+  if (item.variant === 'warning') {
+    return 'border border-warning/40 bg-warning-soft font-medium text-warning hover:bg-warning-soft/70'
+  }
+
+  if (item.variant === 'neutral') {
+    return 'border border-border bg-card font-medium text-foreground hover:bg-muted'
   }
 
   if (isActive) {
@@ -30,19 +39,27 @@ function navLinkVariantClassName(
   return 'text-foreground hover:bg-muted'
 }
 
+
+
 function DesktopHeaderNavLink({ item }: { item: DesktopHeaderNavItem }) {
   const { t } = useTranslation()
   const { language } = useLanguage()
   const isActive = useIsActivePath(item.to)
+  const isHidden = useIsActiveAnyPath(item.hideOnPaths ?? [])
   const Icon = item.icon
+
+  if (isHidden) {
+    return null
+  }
   const className = cn(
-    'flex min-h-10 items-center gap-2 rounded-lg px-3 text-sm transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50',
+    'flex min-h-10 items-center gap-2 rounded-xl px-3 text-sm transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50',
     navLinkVariantClassName(item, isActive),
   )
   const content = (
     <>
       {Icon ? <Icon className="size-4 shrink-0" aria-hidden="true" /> : null}
       <span>{t(item.labelKey)}</span>
+      {item.badge === 'live' ? <LiveBadge /> : null}
     </>
   )
 

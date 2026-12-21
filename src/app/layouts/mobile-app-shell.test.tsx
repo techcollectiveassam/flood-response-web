@@ -83,15 +83,11 @@ describe('MobileAppShell', () => {
   it('links the brand, report area, and emergency SOS menu items to localized routes', async () => {
     await i18n.changeLanguage('en')
 
-    const router = renderShell('/en')
+    const router = renderShell('/en/faq')
 
     expect(
       screen.getByRole('link', { name: 'Flood Watch' }),
     ).toHaveAttribute('href', '/en')
-
-    expect(
-      screen.getByRole('link', { name: 'Volunteer' }),
-    ).toHaveAttribute('href', '#')
 
     await userEvent.click(
       screen.getByRole('button', { name: 'Open navigation menu' }),

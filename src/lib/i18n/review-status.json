@@ -1,6 +1,9 @@
 {
   "as": [
     "desktopHeader.volunteer",
+    "header.liveMap",
+    "header.live",
+    "header.sos",
     "footer.navigationLabel",
     "footer.legalLabel",
     "footer.crisisTitle",
@@ -343,6 +346,9 @@
   ],
   "hi": [
     "desktopHeader.volunteer",
+    "header.liveMap",
+    "header.live",
+    "header.sos",
     "footer.navigationLabel",
     "footer.legalLabel",
     "footer.crisisTitle",
@@ -685,6 +691,9 @@
   ],
   "bn": [
     "desktopHeader.volunteer",
+    "header.liveMap",
+    "header.live",
+    "header.sos",
     "footer.navigationLabel",
     "footer.legalLabel",
     "footer.crisisTitle",

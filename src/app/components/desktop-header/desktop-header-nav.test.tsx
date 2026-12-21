@@ -65,6 +65,26 @@ describe('DesktopHeaderNav', () => {
     )
   })
 
+  it('hides items on their hideOnPaths', () => {
+    renderNav(
+      [{ ...sosItem, hideOnPaths: ['/', '/sos'] }],
+      '/en/sos/new',
+    )
+
+    expect(
+      screen.queryByRole('link', { name: 'Volunteer' }),
+    ).not.toBeInTheDocument()
+  })
+
+  it('shows items outside their hideOnPaths', () => {
+    renderNav(
+      [{ ...sosItem, hideOnPaths: ['/', '/sos'] }],
+      '/en/faq',
+    )
+
+    expect(screen.getByRole('link', { name: 'Volunteer' })).toBeInTheDocument()
+  })
+
   it('never marks placeholder destinations', () => {
     renderNav([{ ...sosItem, to: '#' }], '/en/sos')
 

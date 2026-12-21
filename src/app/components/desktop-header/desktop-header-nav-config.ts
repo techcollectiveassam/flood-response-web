@@ -1,27 +1,48 @@
-import { Droplets, UserPlus } from 'lucide-react'
+import { Droplets, Map, Siren, UserPlus } from 'lucide-react'
 import type { LucideIcon } from 'lucide-react'
 import type { TranslationKey } from '@/lib/i18n/catalog'
 
-export type DesktopHeaderNavItemVariant = 'default' | 'success' | 'emergency'
+export type DesktopHeaderNavItemVariant =
+  | 'primary'
+  | 'neutral'
+  | 'warning'
+  | 'danger'
 
 export type DesktopHeaderNavItem = {
   labelKey: TranslationKey
   to: string
   icon?: LucideIcon
   variant?: DesktopHeaderNavItemVariant
+  badge?: 'live'
+  hideOnPaths?: readonly string[]
 }
 
 export const desktopHeaderNavItems: DesktopHeaderNavItem[] = [
   {
+    labelKey: 'header.liveMap',
+    to: '/situation',
+    icon: Map,
+    variant: 'primary',
+    badge: 'live',
+  },
+  {
     labelKey: 'desktopHeader.volunteer',
     to: '#',
     icon: UserPlus,
-    variant: 'success',
+    variant: 'neutral',
   },
   {
     labelKey: 'header.report',
     to: '/report-flood',
     icon: Droplets,
-    variant: 'emergency',
+    variant: 'warning',
+    hideOnPaths: ['/report-flood'],
+  },
+  {
+    labelKey: 'header.sos',
+    to: '/sos/new',
+    icon: Siren,
+    variant: 'danger',
+    hideOnPaths: ['/', '/sos'],
   },
 ]

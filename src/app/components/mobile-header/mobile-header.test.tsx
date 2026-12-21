@@ -39,4 +39,39 @@ describe('MobileHeader', () => {
       expect(router.state.location.pathname).toBe('/en')
     })
   })
+
+  it('shows Live Map and SOS quick links in the second row', () => {
+    renderHeader('/en/faq')
+
+    const liveMapLink = screen.getByRole('link', { name: /Live Map/i })
+    expect(liveMapLink).toHaveAttribute('href', '/en/situation')
+    expect(liveMapLink.textContent).toContain('Live')
+
+    const sosLink = screen.getByRole('link', { name: 'SOS' })
+    expect(sosLink).toHaveAttribute('href', '/en/sos/new')
+
+    expect(screen.queryByRole('link', { name: 'Volunteer' })).not.toBeInTheDocument()
+  })
+
+  it('hides the SOS quick link on SOS pages', () => {
+    renderHeader('/en/sos/new')
+
+    expect(screen.queryByRole('link', { name: 'SOS' })).not.toBeInTheDocument()
+    expect(screen.getByRole('link', { name: /Live Map/i })).toBeInTheDocument()
+  })
+
+  it('hides the SOS quick link on the home page', () => {
+    renderHeader('/en')
+
+    expect(screen.queryByRole('link', { name: 'SOS' })).not.toBeInTheDocument()
+  })
+
+  it('shows the language popover trigger', () => {
+    renderHeader()
+
+    expect(screen.getByRole('button', { name: /English/i })).toHaveAttribute(
+      'aria-expanded',
+      'false',
+    )
+  })
 })

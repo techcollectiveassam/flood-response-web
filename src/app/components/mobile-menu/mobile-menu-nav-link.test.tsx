@@ -98,12 +98,32 @@ describe('MobileMenuNavLink', () => {
     )
   })
 
-  it('marks the emergency SOS item as current on its page', () => {
+  it('links the live map item to the situation page with its live badge', () => {
+    renderLink(findMenuItem('header.liveMap'), '/en')
+
+    const link = screen.getByRole('link', { name: /Live Map/i })
+
+    expect(link).toHaveAttribute('href', '/en/situation')
+    expect(link.textContent).toContain('Live')
+  })
+
+  it('hides the emergency SOS item on SOS pages and the home page', () => {
     renderLink(findMenuItem('mobileMenu.item.emergencySos'), '/en/sos/new')
 
     expect(
-      screen.getByRole('link', { name: 'Emergency SOS' }),
-    ).toHaveAttribute('aria-current', 'page')
+      screen.queryByRole('link', { name: 'Emergency SOS' }),
+    ).not.toBeInTheDocument()
+  })
+
+  it('hides the report flooded area item on the report flood page', () => {
+    renderLink(
+      findMenuItem('mobileMenu.item.reportFloodedArea'),
+      '/en/report-flood',
+    )
+
+    expect(
+      screen.queryByRole('link', { name: 'Report Flooded Area' }),
+    ).not.toBeInTheDocument()
   })
 
   it('links request relief to the creation page and marks it current there', () => {

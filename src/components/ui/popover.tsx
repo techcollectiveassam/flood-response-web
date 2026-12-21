@@ -16,7 +16,7 @@ function PopoverContent({
 }: PopoverContentProps) {
   return (
     <PopoverPrimitive.Portal>
-      <PopoverPrimitive.Positioner sideOffset={8} collisionAvoidance={{ side: 'shift', align: 'shift', fallbackAxisSide: 'none' }}>
+      <PopoverPrimitive.Positioner sideOffset={8} collisionAvoidance={{ side: 'shift', align: 'shift', fallbackAxisSide: 'none' }} className="z-50">
         <PopoverPrimitive.Popup
           className={cn(
             "z-50 w-fit min-w-[8rem] overflow-hidden rounded-md border border-border bg-popover p-1 text-popover-foreground shadow-lg outline-none",

@@ -3,6 +3,7 @@ import { Sheet, SheetContent } from '@/components/ui/sheet'
 import { MobileMenuHeader } from './mobile-menu-header'
 import { mobileMenuGroups } from './mobile-menu-config'
 import { MobileMenuNavGroup } from './mobile-menu-nav-group'
+import { LanguagePopover } from '@/components/language-popover'
 
 type MobileMenuSheetProps = {
   open: boolean
@@ -31,6 +32,12 @@ export function MobileMenuSheet({ open, onOpenChange }: MobileMenuSheetProps) {
               />
             ))}
           </nav>
+        </div>
+        <div className="border-t border-border px-3 py-3">
+          <LanguagePopover
+            className="w-full"
+            onSelect={() => onOpenChange(false)}
+          />
         </div>
       </SheetContent>
     </Sheet>

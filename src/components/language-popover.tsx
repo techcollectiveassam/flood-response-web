@@ -17,9 +17,10 @@ const languageLabelKeys: Record<LanguageCode, TranslationKey> = {
 
 type LanguagePopoverProps = {
   className?: string
+  onSelect?: () => void
 }
 
-export function LanguagePopover({ className }: LanguagePopoverProps) {
+export function LanguagePopover({ className, onSelect }: LanguagePopoverProps) {
   const { t } = useTranslation()
   const { language: activeLanguage, setLanguage } = useLanguage()
   const [open, setOpen] = useState(false)
@@ -45,6 +46,7 @@ export function LanguagePopover({ className }: LanguagePopoverProps) {
             onClick={() => {
               void setLanguage(language)
               setOpen(false)
+              onSelect?.()
             }}
             className={cn(
               "w-full flex items-center gap-2 rounded-md px-3 py-2 text-sm text-left transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50",
