@@ -10,14 +10,11 @@ import {
 import type { LucideIcon } from 'lucide-react'
 import type { TranslationKey } from '@/lib/i18n/catalog'
 
-export type MobileMenuItemVariant = 'primary' | 'warning' | 'danger'
-
 export type MobileMenuItem = {
   labelKey: TranslationKey
   icon: LucideIcon
   to: string
-  variant?: MobileMenuItemVariant
-  badge?: 'live'
+  variant?: 'warning'
   hideOnPaths?: readonly string[]
 }
 
@@ -36,8 +33,6 @@ export const mobileMenuGroups: MobileMenuGroup[] = [
         labelKey: 'header.liveMap',
         icon: Map,
         to: '/situation',
-        variant: 'primary',
-        badge: 'live',
       },
       {
         labelKey: 'mobileMenu.item.reportFloodedArea',
@@ -55,7 +50,6 @@ export const mobileMenuGroups: MobileMenuGroup[] = [
         labelKey: 'mobileMenu.item.emergencySos',
         icon: Siren,
         to: '/sos/new',
-        variant: 'danger',
         hideOnPaths: ['/', '/sos'],
       },
     ],

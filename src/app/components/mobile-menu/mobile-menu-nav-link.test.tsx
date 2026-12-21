@@ -98,13 +98,12 @@ describe('MobileMenuNavLink', () => {
     )
   })
 
-  it('links the live map item to the situation page with its live badge', () => {
+  it('links the live map item to the situation page', () => {
     renderLink(findMenuItem('header.liveMap'), '/en')
 
-    const link = screen.getByRole('link', { name: /Live Map/i })
-
-    expect(link).toHaveAttribute('href', '/en/situation')
-    expect(link.textContent).toContain('Live')
+    expect(
+      screen.getByRole('link', { name: 'Live Map' }),
+    ).toHaveAttribute('href', '/en/situation')
   })
 
   it('hides the emergency SOS item on SOS pages and the home page', () => {

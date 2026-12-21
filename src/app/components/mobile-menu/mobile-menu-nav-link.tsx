@@ -5,17 +5,8 @@ import { useIsActiveAnyPath, useIsActivePath } from '@/hooks/use-is-active-path'
 import { useLanguage } from '@/hooks/use-language'
 import { buildLocalizedPath } from '@/lib/i18n/locale-segment'
 import { cn } from '@/lib/utils'
-import { LiveBadge } from '@/app/components/live-badge'
 
 function variantClassName(item: MobileMenuItem, isActive: boolean): string {
-  if (item.variant === 'danger') {
-    return 'bg-emergency font-bold text-emergency-foreground shadow-sm hover:bg-emergency-hover'
-  }
-
-  if (item.variant === 'primary') {
-    return 'bg-primary font-medium text-primary-foreground shadow-sm hover:bg-primary-hover'
-  }
-
   if (item.variant === 'warning') {
     return 'border border-warning/40 bg-warning-soft font-medium text-warning hover:bg-warning-soft/70'
   }
@@ -56,7 +47,6 @@ export function MobileMenuNavLink({
     <>
       <Icon className="size-4 shrink-0" aria-hidden="true" />
       <span className="truncate">{t(item.labelKey)}</span>
-      {item.badge === 'live' ? <LiveBadge /> : null}
     </>
   )
 
