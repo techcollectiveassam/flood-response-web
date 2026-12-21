@@ -14,8 +14,6 @@ export type MobileMenuItem = {
   labelKey: TranslationKey
   icon: LucideIcon
   to: string
-  variant?: 'warning'
-  hideOnPaths?: readonly string[]
 }
 
 export type MobileMenuGroup = {
@@ -38,8 +36,6 @@ export const mobileMenuGroups: MobileMenuGroup[] = [
         labelKey: 'mobileMenu.item.reportFloodedArea',
         icon: MapPin,
         to: '/report-flood',
-        variant: 'warning',
-        hideOnPaths: ['/report-flood'],
       },
       {
         labelKey: 'mobileMenu.item.requestRelief',
@@ -50,7 +46,6 @@ export const mobileMenuGroups: MobileMenuGroup[] = [
         labelKey: 'mobileMenu.item.emergencySos',
         icon: Siren,
         to: '/sos/new',
-        hideOnPaths: ['/', '/sos'],
       },
     ],
   },

@@ -1,22 +1,10 @@
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router'
 import type { MobileMenuItem } from './mobile-menu-config'
-import { useIsActiveAnyPath, useIsActivePath } from '@/hooks/use-is-active-path'
+import { useIsActivePath } from '@/hooks/use-is-active-path'
 import { useLanguage } from '@/hooks/use-language'
 import { buildLocalizedPath } from '@/lib/i18n/locale-segment'
 import { cn } from '@/lib/utils'
-
-function variantClassName(item: MobileMenuItem, isActive: boolean): string {
-  if (item.variant === 'warning') {
-    return 'border border-warning/40 bg-warning-soft font-medium text-warning hover:bg-warning-soft/70'
-  }
-
-  if (isActive) {
-    return 'bg-primary-soft font-semibold text-primary'
-  }
-
-  return 'text-foreground hover:bg-muted'
-}
 
 type MobileMenuNavLinkProps = {
   item: MobileMenuItem
@@ -31,16 +19,13 @@ export function MobileMenuNavLink({
   const { language } = useLanguage()
   const Icon = item.icon
   const isActive = useIsActivePath(item.to)
-  const isHidden = useIsActiveAnyPath(item.hideOnPaths ?? [])
   const isPlaceholder = item.to === '#'
-
-  if (isHidden) {
-    return null
-  }
 
   const className = cn(
     'flex min-h-11 items-center gap-2.5 rounded-lg px-2.5 text-[13px] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50',
-    variantClassName(item, isActive),
+    isActive
+      ? 'bg-primary-soft font-semibold text-primary'
+      : 'text-foreground hover:bg-muted',
   )
 
   const content = (
