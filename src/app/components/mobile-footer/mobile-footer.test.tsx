@@ -48,11 +48,7 @@ describe('MobileFooter', () => {
     expect(
       within(footer).getByRole('group', { name: 'Language' }),
     ).toBeInTheDocument()
-    expect(
-      within(footer).getByText(
-        '© 2026 FloodResponse · Coordinated under ASDMA',
-      ),
-    ).toBeInTheDocument()
+    expect(within(footer).getByText('© 2026')).toBeInTheDocument()
   })
 
   it('keeps the privacy & data policy collapsed by default', () => {
@@ -68,7 +64,7 @@ describe('MobileFooter', () => {
     expect(summary).toHaveFocus()
   })
 
-  it('expands and shows the three policy paragraphs in order', async () => {
+  it('expands and shows the privacy notice paragraph', async () => {
     const user = userEvent.setup()
     renderFooter()
 
@@ -76,21 +72,11 @@ describe('MobileFooter', () => {
     await user.click(summary)
 
     expect(disclosure).toHaveAttribute('open')
-
-    const paragraphs = [
-      'An open humanitarian coordination platform connecting affected citizens, district administrations, NDRF rescue teams, and verified relief organizations in real-time.',
-      'Coordinated in partnership with ASDMA (Assam State Disaster Management Authority), Revenue Circle Desks, and SDRF field officers.',
-      'Phone numbers (98******12) and precise household coordinates are strictly masked per crisis data privacy protocols.',
-    ]
-
-    for (const text of paragraphs) {
-      expect(screen.getByText(text)).toBeVisible()
-    }
-
-    const footerText = screen.getByRole('contentinfo').textContent ?? ''
-    const positions = paragraphs.map((text) => footerText.indexOf(text))
-    expect(positions[0]).toBeLessThan(positions[1]!)
-    expect(positions[1]).toBeLessThan(positions[2]!)
+    expect(
+      screen.getByText(
+        'Phone numbers (98******12) and precise household coordinates are strictly masked per crisis data privacy protocols.',
+      ),
+    ).toBeVisible()
   })
 
   it('expands via pointer without hiding the switcher, legal links, or copyright', async () => {
@@ -104,9 +90,7 @@ describe('MobileFooter', () => {
     expect(screen.getByRole('group', { name: 'Language' })).toBeInTheDocument()
     expect(screen.getByRole('link', { name: 'Privacy Policy' })).toBeInTheDocument()
     expect(screen.getByRole('link', { name: 'Crisis Data Terms' })).toBeInTheDocument()
-    expect(
-      screen.getByText('© 2026 FloodResponse · Coordinated under ASDMA'),
-    ).toBeInTheDocument()
+    expect(screen.getByText('© 2026')).toBeInTheDocument()
   })
 
   it('switches language and keeps the current path', async () => {

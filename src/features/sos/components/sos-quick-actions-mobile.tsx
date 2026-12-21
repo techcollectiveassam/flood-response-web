@@ -29,8 +29,6 @@ export function SosQuickActionsMobile() {
       </div>
 
       <SosTriggerButton />
-
-      {/* <SosRegionalSituationMobile /> */}
     </div>
   )
 }

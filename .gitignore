@@ -55,3 +55,6 @@ Desktop.ini
 *.pem
 *.key
 *.crt
+
+# Local review notes
+docs/code-review-status.md

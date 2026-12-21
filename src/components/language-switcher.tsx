@@ -3,15 +3,7 @@ import { useTranslation } from 'react-i18next'
 import { cn } from '@/lib/utils'
 import { useLanguage } from '@/hooks/use-language'
 import { languages } from '@/lib/i18n/config'
-import type { LanguageCode } from '@/lib/i18n/config'
-import type { TranslationKey } from '@/lib/i18n/catalog'
-
-const languageLabelKeys: Record<LanguageCode, TranslationKey> = {
-  en: 'language.english',
-  as: 'language.assamese',
-  hi: 'language.hindi',
-  bn: 'language.bengali',
-}
+import { languageLabelKeys } from '@/lib/i18n/language-label-keys'
 
 type LanguageSwitcherVariant = 'inline' | 'segmented'
 
