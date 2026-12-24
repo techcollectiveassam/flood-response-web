@@ -64,7 +64,6 @@ const rightMetrics: SosMetric[] = [
 const trustChipKeys = [
   'home.sos.chip.noAccount',
   'home.sos.chip.gps',
-  'home.sos.chip.sms',
 ] as const satisfies readonly TranslationKey[]
 
 function formatMetricValue(
@@ -118,7 +117,7 @@ export function SosQuickActionsDesktop() {
 
         <div className="mt-8 grid grid-cols-12 items-center gap-6">
           <div className="col-span-3">
-            <SosMetricList metrics={leftMetrics} />
+            {/* <SosMetricList metrics={leftMetrics} /> */}
           </div>
 
           <div className="col-span-6 flex flex-col items-center px-2 text-center">
@@ -157,7 +156,7 @@ export function SosQuickActionsDesktop() {
           </div>
 
           <div className="col-span-3">
-            <SosMetricList metrics={rightMetrics} />
+            {/* <SosMetricList metrics={rightMetrics} /> */}
           </div>
         </div>
       </section>
